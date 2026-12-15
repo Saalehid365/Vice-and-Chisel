@@ -1,0 +1,67 @@
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="/" aria-label="Vice &amp; Chisel home">
+      <img class="nav__mark" src="/assets/brand/mark-bone.png" alt="" width="562" height="485">
+      <span class="nav__word">Vice <i>&amp;</i> Chisel</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="/">Home</a>
+      <div class="nav__item" data-section="/what-we-make/" data-drop>
+        <a class="nav__link" href="/what-we-make/">What we make</a>
+        <button class="nav__caret" type="button" aria-expanded="false" aria-controls="drop-make" data-drop-toggle>
+          <span class="sr-only">Show the What we make pages</span>
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4.5 6 8l4-3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <div class="drop" id="drop-make">
+          <div class="drop__inner">
+            <div class="drop__intro">
+              <p class="eyebrow"><span>What we make</span></p>
+              <p class="drop__lede">Five crafts, one standard, all made and fitted by our own team.</p>
+              <a class="link" href="/what-we-make/">See everything we make</a>
+            </div>
+            <ul class="drop__list">
+              <li><a href="/what-we-make/kitchens/" data-img="/assets/img/kitchen-white-marble.jpg"><span class="drop__n">01</span><span class="drop__t">Kitchens</span></a></li>
+              <li><a href="/what-we-make/bathrooms/" data-img="/assets/img/bath-stone.jpg"><span class="drop__n">02</span><span class="drop__t">Bathrooms</span></a></li>
+              <li><a href="/what-we-make/renovations-redesigns/" data-img="/assets/img/living-timber.jpg"><span class="drop__n">03</span><span class="drop__t">Renovations &amp; Redesigns</span></a></li>
+              <li><a href="/what-we-make/shop-fit-outs/" data-img="/assets/img/shop-cafe.jpg"><span class="drop__n">04</span><span class="drop__t">Shop Fit-Outs</span></a></li>
+              <li><a href="/what-we-make/bespoke-furniture/" data-img="/assets/img/furniture-walnut.jpg"><span class="drop__n">05</span><span class="drop__t">Bespoke Furniture</span></a></li>
+            </ul>
+            <div class="drop__media" aria-hidden="true"><img src="/assets/img/kitchen-white-marble.jpg" alt="" loading="lazy" data-drop-img></div>
+          </div>
+        </div>
+      </div>
+      <a class="nav__link" href="/about/" data-section="/about/">About</a>
+    </nav>
+
+    <a class="btn btn--ghost nav__cta" href="/work-with-us/" data-section="/work-with-us/">Work with us</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="sr-only">Menu</span><span class="nav__bars" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" data-menu hidden>
+    <nav class="menu__nav" aria-label="Mobile">
+      <a href="/">Home</a>
+      <div class="menu__group">
+        <div class="menu__row">
+          <a href="/what-we-make/">What we make</a>
+          <button type="button" class="menu__more" aria-expanded="false" aria-controls="menu-make" data-sub-toggle>
+            <span class="sr-only">Show the What we make pages</span><span class="menu__plus" aria-hidden="true"></span>
+          </button>
+        </div>
+        <ul class="menu__sub" id="menu-make" hidden>
+          <li><a href="/what-we-make/kitchens/">Kitchens</a></li>
+          <li><a href="/what-we-make/bathrooms/">Bathrooms</a></li>
+          <li><a href="/what-we-make/renovations-redesigns/">Renovations &amp; Redesigns</a></li>
+          <li><a href="/what-we-make/shop-fit-outs/">Shop Fit-Outs</a></li>
+          <li><a href="/what-we-make/bespoke-furniture/">Bespoke Furniture</a></li>
+        </ul>
+      </div>
+      <a href="/about/">About</a>
+      <a href="/work-with-us/">Work with us</a>
+    </nav>
+    <div class="menu__foot">
+      <img src="/assets/brand/logo-full-bone.png" alt="" class="menu__logo" width="960" height="598">
+      <p>Birmingham &amp; the West Midlands</p>
+    </div>
+  </div>

@@ -1,0 +1,14 @@
+{
+  "name": "vice-and-chisel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website for Vice & Chisel: bespoke kitchens, bathrooms, renovations, furniture and shop fit-outs, Birmingham.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
