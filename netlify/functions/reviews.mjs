@@ -57,7 +57,7 @@ export default async () => {
         reviews,
       },
       200,
-      'public, max-age=43200, stale-while-revalidate=86400',
+      'public, durable, max-age=43200, stale-while-revalidate=86400',
     );
   } catch (e) {
     console.error('Reviews function failed', e);
