@@ -146,6 +146,27 @@ function applyFeatures(html, { flags, vars }) {
   return html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? (RAW_VARS.has(k) ? vars[k] : esc(vars[k])) : m));
 }
 
+/* Section markers: a short window of measuring tape. Section n reads up to the n cm mark,
+   and the centimetre that belongs to it, (n-1) to n, is underlined in oak. Section 1 shows the hook at zero. */
+function tapeMarker(n) {
+  const u = 5;                                   // SVG units per millimetre
+  const from = (n - 1) * 10 - 3, to = n * 10 + 4; // millimetres shown
+  const w = (to - from) * u, h = 20, x = (mm) => ((mm - from) * u).toFixed(1);
+  let ticks = '', labels = '';
+  for (let mm = Math.max(from, 0); mm <= to; mm++) {
+    const len = mm % 10 === 0 ? 9.5 : mm % 5 === 0 ? 6.5 : 3.8;
+    const accent = mm === n * 10 ? ' class="tape__accent"' : '';
+    ticks += `<line${accent} x1="${x(mm)}" y1="1" x2="${x(mm)}" y2="${1 + len}"/>`;
+    if (mm % 10 === 0 && mm > 0) labels += `<text${mm === n * 10 ? ' class="tape__accent"' : ''} x="${(+x(mm) + 2.2).toFixed(1)}" y="17.2">${mm / 10}</text>`;
+  }
+  const hook = n === 1 ? `<rect class="tape__hook" x="${(x(0) - 2.6).toFixed(1)}" y="-2" width="2.6" height="${h + 4}"/>` : '';
+  const edgeFrom = n === 1 ? x(0) : 0;
+  return `<span class="eyebrow__n eyebrow__tape" aria-hidden="true"><svg class="tape" viewBox="-3 -2 ${w + 3} ${h + 4}" width="${w + 3}" height="${h + 4}" focusable="false">`
+    + `<g class="tape__scale">${hook}<line x1="${edgeFrom}" y1="1" x2="${w}" y2="1"/><line x1="${edgeFrom}" y1="19" x2="${w}" y2="19"/>`
+    + `<line class="tape__span" x1="${x((n - 1) * 10)}" y1="19" x2="${x(n * 10)}" y2="19"/>${ticks}${labels}</g></svg></span>`;
+}
+const tapeMarkers = (html) => html.replace(/<span class="eyebrow__n">0?(\d+)<\/span>/g, (_, d) => tapeMarker(Number(d)));
+
 function markCurrent(html, url) {
   html = html.split(`href="${url}"`).join(`href="${url}" aria-current="page"`);
   return html.replace(/data-section="([^"]+)"/g, (m, prefix) => (url.startsWith(prefix) ? `${m} data-current` : m));
@@ -184,7 +205,7 @@ export async function build() {
       robots: meta.noindex ? '<meta name="robots" content="noindex">' : '',
     };
     let html = layout.replace('{{content}}', () => src).replace(/\{\{(title|description|image|canonical|bodyClass|robots)\}\}/g, (_, k) => vars[k]);
-    html = applyFeatures(await include(html), features);
+    html = tapeMarkers(applyFeatures(await include(html), features));
     html = markCurrent(html, url).replaceAll('{{year}}', String(new Date().getFullYear()));
 
     await fs.mkdir(path.dirname(outFile), { recursive: true });

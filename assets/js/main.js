@@ -266,6 +266,17 @@
     } else drawables.forEach((d) => { d.classList.add('is-drawn'); $$('.tool [pathLength]', d).forEach((x) => { x.style.strokeDashoffset = '0'; }); });
   }
 
+  /* ---------- measuring-tape section markers pay out when they scroll into view ---------- */
+  const tapes = $$('.eyebrow__tape');
+  if (tapes.length) {
+    if (motion && 'IntersectionObserver' in window) {
+      const tio = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-taped'); tio.unobserve(e.target); }
+      }), { rootMargin: '0px 0px -10% 0px' });
+      tapes.forEach((t) => tio.observe(t));
+    } else tapes.forEach((t) => t.classList.add('is-taped'));
+  }
+
   /* ---------- Google reviews ----------
      data-reviews="static": reviews were written into the page at build time (site.config.json).
      data-reviews="live":   fetched from /api/reviews (Netlify function + Places API). */
