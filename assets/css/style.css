@@ -726,3 +726,12 @@ a.rv__name:hover { text-decoration: underline; }
 .page-work .reviews { background: var(--paper); }
 .rv .stars { align-self: flex-start; }
 .reviews__score[hidden], .reviews__foot [hidden] { display: none; }
+
+/* ---------- Founder (About) ---------- */
+.founder { margin-top: 2.75rem; padding-top: 2.25rem; border-top: 1px solid var(--line); }
+.founder__label { margin: 0 0 .5rem; font: 600 .85rem/1 var(--serif); letter-spacing: .3em; text-transform: uppercase; color: var(--slate-2); }
+.founder__name { margin: 0 0 1.25rem; font: italic 400 clamp(2.4rem, 4vw, 3.4rem)/1 var(--serif); color: var(--ink); }
+.founder .body { margin-bottom: 2rem; }
+.founder__quote { margin: 0; padding-left: 1.5rem; border-left: 2px solid var(--oak); }
+.founder__quote blockquote { margin: 0 0 .6rem; font: 400 1.45rem/1.35 var(--serif); color: var(--ink); }
+.founder__quote figcaption { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--slate-2); }
