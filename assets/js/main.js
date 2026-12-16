@@ -12,6 +12,10 @@
   window.__vcReady = true;
   if (!motion) root.classList.remove('js-motion');
 
+  // Hero video: under reduced motion it stays on its poster frame.
+  const heroVideo = document.querySelector('[data-hero-video]');
+  if (heroVideo && reduce) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
+
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
@@ -368,7 +372,7 @@
   const heroTitle = $('[data-hero-title]');
   if (hero && heroTitle) {
     const heroMedia = $('[data-hero-media]', hero);
-    const heroImg = heroMedia && $('img', heroMedia);
+    const heroImg = heroMedia && $('img, video', heroMedia);
     const words = splitWords(heroTitle);
     gsap.set(words, { yPercent: 110 });
     gsap.set($$('[data-hero-fade]', hero), { y: 14 });
@@ -383,6 +387,18 @@
       .to($$('[data-blade]', hero), { scaleX: 1, duration: 1.4, ease: 'expo.inOut' }, big ? 0.9 : 0.6)
       .to($$('[data-hero-fade]', hero), { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power2.out' }, big ? 1.25 : 0.8)
       .from(nav, { yPercent: -100, opacity: 0, duration: 1, clearProps: 'transform,opacity' }, big ? 1.1 : 0.5);
+
+    // Walk-in: a slow push forward while the view travels left to right, like stepping into the kitchen.
+    // Runs on the photo only; a real video already carries its own camera move.
+    const walk = $('[data-hero-walk]', hero);
+    if (walk && !$('video', walk)) {
+      const stroll = gsap.timeline({ repeat: -1, yoyo: true, delay: 1.2 })
+        .fromTo(walk, { xPercent: 5.5, scale: 1 }, { xPercent: -5.5, scale: 1.1, duration: 22, ease: 'sine.inOut' });
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onLeave: () => stroll.pause(), onEnterBack: () => stroll.resume() });
+    }
+    if (heroVideo) {
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onLeave: () => heroVideo.pause(), onEnterBack: () => heroVideo.play().catch(() => {}) });
+    }
 
     if (heroImg) gsap.to(heroImg, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     const inner = $('.hero__inner, .phero__inner', hero);

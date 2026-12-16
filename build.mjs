@@ -9,7 +9,7 @@
 // Any link whose href equals the page URL gets aria-current="page", and any element
 // with data-section="/prefix/" gets data-current when the page sits under that prefix.
 
-import { promises as fs, watch } from 'node:fs';
+import { promises as fs, watch, existsSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +76,8 @@ async function loadFeatures() {
     phone: phoneIntl.length >= 10,
     email: /@/.test(email),
     instagram: /^https:\/\//.test(so.instagram || ''),
+    // Home hero plays a video once assets/video/hero-kitchen.mp4 exists; until then the photo walk-in runs.
+    heroVideo: existsSync(path.join(ROOT, 'assets/video/hero-kitchen.mp4')),
   };
   const vars = {
     whatsappUrl: flags.whatsapp ? `https://wa.me/${number}?text=${encodeURIComponent(wa.message || '')}` : '',

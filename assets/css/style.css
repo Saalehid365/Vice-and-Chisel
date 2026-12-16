@@ -240,7 +240,10 @@ body.menu-open .nav .nav__mark { filter: none; }
   background: var(--ink);
 }
 .hero__media { position: absolute; inset: 0; }
-.hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.hero__media img, .hero__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+/* walk-in layer: oversized sideways so the left-to-right travel never shows an edge */
+.hero__walk { position: absolute; inset: 0; will-change: transform; }
+.js-motion .hero .hero__walk:not(:has(video)) { inset: 0 -7%; }
 .hero__shade {
   position: absolute; inset: 0;
   background:

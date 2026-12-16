@@ -2,7 +2,15 @@
     <!-- ============ HERO ============ -->
     <section class="hero" data-hero>
       <div class="hero__media" data-hero-media>
-        <img src="/assets/img/hero-kitchen.jpg" alt="A handleless kitchen in deep charcoal, with a waterfall marble island and warm under-cabinet lighting" width="2200" height="1467" fetchpriority="high">
+        <div class="hero__walk" data-hero-walk>
+<!--#if heroVideo -->
+          <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="/assets/img/hero-kitchen.jpg" aria-hidden="true" data-hero-video>
+            <source src="/assets/video/hero-kitchen.mp4" type="video/mp4">
+          </video>
+<!--#else -->
+          <img src="/assets/img/hero-kitchen.jpg" alt="A handleless kitchen in deep charcoal, with a waterfall marble island and warm under-cabinet lighting" width="2200" height="1467" fetchpriority="high">
+<!--#endif -->
+        </div>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__inner">
@@ -75,7 +83,7 @@
             <figcaption><span class="card__tag">Kitchen</span><span class="card__title">Brass &amp; glass detail</span></figcaption>
           </figure>
           <figure class="card card--wide">
-            <div class="card__img"><img src="/assets/img/shop-restaurant.jpg" alt="A restaurant interior with timber tables, industrial pendant lights and a mezzanine stair" loading="lazy" width="2200" height="1650"></div>
+            <div class="card__img"><img src="/assets/img/shop-restaurant.jpg" alt="A bar interior with a long leather banquette under a planted brick wall, timber tables and tall sash windows" loading="lazy" width="2200" height="1238"></div>
             <figcaption><span class="card__tag">Fit-out</span><span class="card__title">Restaurant interior</span></figcaption>
           </figure>
           <figure class="card card--tall">

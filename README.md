@@ -123,6 +123,14 @@ Reviews come live from the Google Business Profile through a Netlify function (`
 
 To test locally: `GOOGLE_PLACES_API_KEY=... GOOGLE_PLACE_ID=... npm run dev`.
 
+### Home hero video
+
+Save the clip as `assets/video/hero-kitchen.mp4` and rebuild. The hero then plays it muted and on a loop, using `hero-kitchen.jpg` as the poster. Without the file, the hero shows the photo with a slow walk-in, pushing forward and moving left to right.
+
+- Best clip: a steady walk into the kitchen, panning left to right, 10–20 s, with no people.
+- Export as H.264 MP4, 1920×1080, no audio, ideally under 8 MB, for example with `ffmpeg -i in.mov -an -vf scale=1920:-2 -c:v libx264 -crf 26 -preset slow -movflags +faststart hero-kitchen.mp4`.
+- Visitors with reduced motion turned on see the poster frame only.
+
 ## Before launch: content to confirm with the client
 
 - [ ] **Replace all photography** in `assets/img/` with Vice & Chisel's own project photos. The current images are licensed Unsplash stand-ins (`assets/img/CREDITS.md`). Keep the same file names, or update the `src` paths.
