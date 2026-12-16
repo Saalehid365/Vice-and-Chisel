@@ -725,3 +725,4 @@ a.rv__name:hover { text-decoration: underline; }
 @media (max-width: 600px) { .reviews__list { grid-auto-columns: 84vw; } }
 .page-work .reviews { background: var(--paper); }
 .rv .stars { align-self: flex-start; }
+.reviews__score[hidden], .reviews__foot [hidden] { display: none; }

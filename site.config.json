@@ -17,6 +17,43 @@
   },
   "googleReviews": {
     "enabled": true,
-    "heading": "What our clients say"
+    "source": "manual",
+    "heading": "What our clients say",
+    "rating": null,
+    "count": null,
+    "profileUrl": "",
+    "writeUrl": "",
+    "reviews": [
+      {
+        "author": "Edward Casswell",
+        "rating": null,
+        "when": "",
+        "text": "Sinan has now renovated 2 of our properties, and I could not recommend him more highly. He is extremely professional, hard working and has a great attention to detail. We were totally relaxed throughout both of the jobs, as we knew Sinan …"
+      },
+      {
+        "author": "Selina Stewart",
+        "rating": null,
+        "when": "",
+        "text": "Sinon is a very highly skilled kitchen designer and craftsman. He was totally professional in all his preparation and his work for us. He is very polite and pleasant and was a pleasure to have in our home as he took out our old kitchen and …"
+      },
+      {
+        "author": "Conor Taylor",
+        "rating": null,
+        "when": "",
+        "text": "We had a pair of fitted bedroom wardrobes installed by Sinan and his team. They are of superb quality and were carefully measured and made with good quality materials. …"
+      },
+      {
+        "author": "Philip Hunt",
+        "rating": null,
+        "when": "",
+        "text": "Sinan did a great piece of work on our kitchen. He has excellent ideas and is a highly talented craftsman He was a pleasure to have got to know I highly recommend him"
+      },
+      {
+        "author": "Afsana Aktar",
+        "rating": null,
+        "when": "",
+        "text": "Extremely professional and helpful with ideas and suggestions that I needed when installing my kitchen. Very punctual with timing, came to the house, did his job and didn’t bother anyone. I’m in complete and utter shock with the turnout of my kitchen and amazed at how he managed to pull it off in a short space of time. Definitely recommended!"
+      }
+    ]
   }
 }

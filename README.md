@@ -94,6 +94,24 @@ Paste the public booking link into `booking.url`:
 
 ### Google reviews
 
+There are two ways to show reviews, set by `googleReviews.source`.
+
+**`"manual"` (current): reviews typed into `site.config.json`.** This needs no Google account or API key. Copy each review from the Google Business Profile exactly as written:
+
+```json
+{ "author": "Philip Hunt", "rating": 5, "when": "2020", "text": "Sinan did a great piece of work on our kitchen..." }
+```
+
+- `rating` is the reviewer's stars (1 to 5). Use `null` to hide the stars.
+- `when` is optional.
+- Top-level `rating` and `count` set the overall score shown in the header, e.g. `4.9` and `12`. It stays hidden while `null`.
+- `profileUrl` is the link to the business's Google reviews. `writeUrl` is Google's "write a review" link. Both stay hidden while blank.
+- Only add genuine reviews, copied word for word.
+
+**`"live"`: pulled automatically from Google** by the Netlify function described below. To switch over, set `"source": "live"`.
+
+#### Live setup
+
 Reviews come live from the Google Business Profile through a Netlify function (`netlify/functions/reviews.mjs`). It shows the rating, the review count and up to 5 recent reviews as Google returns them, with links to read all reviews and to leave one. The function's response is cached for 12 hours, so Google is called only a few times a day, well within Google's free monthly usage.
 
 1. In Google Cloud Console, create a project, enable **Places API (New)**, and create an **API key**. Restrict it to Places API (New).

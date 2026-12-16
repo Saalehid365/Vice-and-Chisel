@@ -60,10 +60,19 @@ async function loadFeatures() {
   const email = String(ct.email || '').trim();
   const number = String(process.env.WHATSAPP_NUMBER || wa.number || '').replace(/[^\d]/g, '').replace(/^00/, '');
   const bookingUrl = String(process.env.BOOKING_URL || bk.url || '').trim();
+  // Google reviews: "manual" = written into the pages from site.config.json; "live" = Netlify function.
+  const manual = (rv.source || 'live') === 'manual';
+  const items = manual ? (rv.reviews || []).filter((r) => r && r.author && r.text) : [];
+  const ratingNum = typeof rv.rating === 'number' ? rv.rating : null;
+  const reviewsOn = rv.enabled !== false && (!manual || items.length > 0);
   const flags = {
     whatsapp: number.length >= 8,
     booking: /^https:\/\//.test(bookingUrl),
-    reviews: rv.enabled !== false,
+    reviews: reviewsOn,
+    reviewsLive: reviewsOn && !manual,
+    reviewsScore: manual ? ratingNum !== null : true,
+    reviewsProfile: manual && /^https:\/\//.test(rv.profileUrl || ''),
+    reviewsWrite: manual && /^https:\/\//.test(rv.writeUrl || ''),
     phone: phoneIntl.length >= 10,
     email: /@/.test(email),
     instagram: /^https:\/\//.test(so.instagram || ''),
@@ -75,6 +84,13 @@ async function loadFeatures() {
     bookingNote: bk.durationNote || '',
     bookHref: flags.booking ? '/work-with-us/#book' : '/work-with-us/#enquire',
     reviewsHeading: rv.heading || 'What our clients say',
+    reviewsMode: manual ? 'static' : 'live',
+    reviewsRating: ratingNum !== null ? ratingNum.toFixed(1) : '',
+    reviewsStarsPct: `${Math.max(0, Math.min(5, ratingNum ?? 0)) * 20}%`,
+    reviewsCountLabel: typeof rv.count === 'number' ? `${rv.count} Google review${rv.count === 1 ? '' : 's'}` : 'Google reviews',
+    reviewsProfileUrl: rv.profileUrl || '',
+    reviewsWriteUrl: rv.writeUrl || '',
+    reviewsItems: items.map(reviewItem).join(''),
     phone,
     phoneHref: `tel:${phoneIntl}`,
     email,
@@ -103,12 +119,29 @@ function bookingEmbed(raw) {
   return u.toString();
 }
 
+function reviewItem(r) {
+  const stars = typeof r.rating === 'number'
+    ? `<span class="stars" role="img" aria-label="Rated ${r.rating} out of 5" style="--v: ${Math.max(0, Math.min(5, r.rating)) * 20}%"><span class="stars__fill"></span></span>`
+    : '';
+  const when = r.when ? `<small>${esc(r.when)}</small>` : '';
+  return `
+            <li class="rv">${stars}<blockquote class="rv__text">${esc(r.text)}</blockquote><button type="button" class="rv__more" hidden>Read more</button><footer class="rv__by"><span><span class="rv__name">${esc(r.author)}</span>${when}</span></footer></li>`;
+}
+
+const RAW_VARS = new Set(['reviewsItems']);
+
 function applyFeatures(html, { flags, vars }) {
-  html = html.replace(/<!--#if (!?)(\w+) -->([\s\S]*?)(?:<!--#else -->([\s\S]*?))?<!--#endif -->/g, (_, not, key, yes, no = '') => {
-    if (!(key in flags)) throw new Error(`Unknown feature flag "${key}"`);
-    return (not ? !flags[key] : flags[key]) ? yes : no;
-  });
-  return html.replace(/\{\{(whatsappUrl|bookingUrl|bookingEmbed|bookingNote|bookHref|reviewsHeading|phone|phoneHref|email|emailHref|facebookUrl|instagramUrl)\}\}/g, (_, k) => esc(vars[k]));
+  // resolve innermost blocks first, so conditionals can nest
+  const block = /<!--#if (!?)(\w+) -->((?:(?!<!--#if )[\s\S])*?)(?:<!--#else -->((?:(?!<!--#if )[\s\S])*?))?<!--#endif -->/g;
+  for (let prev = ''; prev !== html;) {
+    prev = html;
+    html = html.replace(block, (_, not, key, yes, no = '') => {
+      if (!(key in flags)) throw new Error(`Unknown feature flag "${key}"`);
+      return (not ? !flags[key] : flags[key]) ? yes : no;
+    });
+  }
+  if (html.includes('<!--#if ') || html.includes('<!--#endif')) throw new Error('Unbalanced <!--#if --> block');
+  return html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? (RAW_VARS.has(k) ? vars[k] : esc(vars[k])) : m));
 }
 
 function markCurrent(html, url) {
