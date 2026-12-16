@@ -735,3 +735,27 @@ a.rv__name:hover { text-decoration: underline; }
 .founder__quote { margin: 0; padding-left: 1.5rem; border-left: 2px solid var(--oak); }
 .founder__quote blockquote { margin: 0 0 .6rem; font: 400 1.45rem/1.35 var(--serif); color: var(--ink); }
 .founder__quote figcaption { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--slate-2); }
+
+/* ---------- Tool icons (navbar) ----------
+   Hairline strokes to match the logo's engraved line. Each stroke "draws" in
+   when the dropdown opens, then the tool tilts and warms to oak on hover. */
+.tool { display: block; width: 100%; height: 100%; stroke-width: 1.05; overflow: visible; }
+.tool * { vector-effect: non-scaling-stroke; }
+.drop__tool { display: grid; place-items: center; width: 30px; height: 30px; flex: none; color: var(--slate); align-self: center; transition: color .35s var(--ease), transform .5s var(--ease); }
+.drop__list a { align-items: center; }
+.drop__list a:hover .drop__tool, .drop__list a:focus-visible .drop__tool, .drop__list a[aria-current="page"] .drop__tool { color: var(--oak); transform: rotate(-14deg) scale(1.08); }
+.drop .tool [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0s linear .45s; }
+.nav__item.is-open .drop .tool [pathLength] { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.65, 0, .35, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__item:hover .drop .tool [pathLength] { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.65, 0, .35, 1); }
+}
+.drop__list li:nth-child(2) .tool [pathLength] { transition-delay: .08s; }
+.drop__list li:nth-child(3) .tool [pathLength] { transition-delay: .16s; }
+.drop__list li:nth-child(4) .tool [pathLength] { transition-delay: .24s; }
+.drop__list li:nth-child(5) .tool [pathLength] { transition-delay: .32s; }
+.menu__sub a { display: flex; align-items: center; gap: .9rem; }
+.menu__tool { width: 24px; height: 24px; flex: none; color: var(--slate-2); }
+.menu__sub a[aria-current="page"] .menu__tool { color: #c49a6c; }
+@media (prefers-reduced-motion: reduce) {
+  .drop .tool [pathLength] { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
