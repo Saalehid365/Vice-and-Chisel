@@ -239,6 +239,29 @@
     });
   }
 
+  /* ---------- hairline tool icons draw themselves in when their grid scrolls into view ---------- */
+  const drawables = $$('[data-draw]');
+  if (drawables.length) {
+    if (motion && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target.classList.add('is-drawn');
+        // Web Animations API: draws each stroke from 0 to full length, staggered per item.
+        $$('.opt', e.target).forEach((opt, i) => {
+          $$('.tool [pathLength]', opt).forEach((shape) => {
+            const a = shape.animate(
+              [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+              { duration: 1600, delay: 200 + i * 120, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' }
+            );
+            a.onfinish = () => { shape.style.strokeDashoffset = '0'; a.cancel(); };
+          });
+        });
+      }), { rootMargin: '0px 0px -15% 0px' });
+      drawables.forEach((d) => io.observe(d));
+    } else drawables.forEach((d) => { d.classList.add('is-drawn'); $$('.tool [pathLength]', d).forEach((x) => { x.style.strokeDashoffset = '0'; }); });
+  }
+
   /* ---------- Google reviews ----------
      data-reviews="static": reviews were written into the page at build time (site.config.json).
      data-reviews="live":   fetched from /api/reviews (Netlify function + Places API). */

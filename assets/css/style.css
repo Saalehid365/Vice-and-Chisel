@@ -759,3 +759,8 @@ a.rv__name:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .drop .tool [pathLength] { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
+
+/* ---------- Tool icons ("Made your way" grids) ---------- */
+.opt__tool { display: block; width: 40px; height: 40px; margin-bottom: 1.4rem; color: var(--slate); transform-origin: 30% 70%; transition: color .4s var(--ease), transform .6s var(--ease); }
+.opt:hover .opt__tool { color: var(--oak); transform: rotate(-12deg); }
+.js-motion [data-draw] .tool [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; }
