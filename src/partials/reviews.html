@@ -1,0 +1,30 @@
+<!--#if reviews -->
+    <section class="reviews" data-reviews hidden aria-labelledby="reviews-title">
+      <div class="wrap">
+        <header class="reviews__head">
+          <div>
+            <p class="eyebrow"><span>Google reviews</span></p>
+            <h2 id="reviews-title" class="h2">{{reviewsHeading}}</h2>
+          </div>
+          <div class="reviews__score">
+            <span class="reviews__num" data-rv-rating></span>
+            <div>
+              <span class="stars stars--lg" data-rv-stars role="img"><span class="stars__fill"></span></span>
+              <p class="reviews__count"><img src="/assets/icons/google.svg" alt="" width="15" height="15"> <span data-rv-count></span></p>
+            </div>
+          </div>
+        </header>
+        <div class="reviews__rail">
+          <ul class="reviews__list" data-rv-list></ul>
+          <div class="reviews__nav">
+            <button type="button" class="reviews__arrow" data-rv-prev aria-label="Previous reviews">&larr;</button>
+            <button type="button" class="reviews__arrow" data-rv-next aria-label="Next reviews">&rarr;</button>
+          </div>
+        </div>
+        <div class="reviews__foot">
+          <a class="link" data-rv-all href="#" rel="noopener" target="_blank">Read all reviews on Google</a>
+          <a class="link" data-rv-write href="#" rel="noopener" target="_blank" hidden>Leave us a review</a>
+        </div>
+      </div>
+    </section>
+<!--#endif -->

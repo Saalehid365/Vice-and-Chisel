@@ -239,6 +239,92 @@
     });
   }
 
+  /* ---------- Google reviews (from /api/reviews) ---------- */
+  const rvSection = $('[data-reviews]');
+  if (rvSection) {
+    const setStars = (el, value) => {
+      el.style.setProperty('--v', `${Math.max(0, Math.min(5, value)) * 20}%`);
+      el.setAttribute('aria-label', `Rated ${value} out of 5`);
+    };
+    const load = () => fetch('/api/reviews', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.reviews || !data.reviews.length) return;
+        $('[data-rv-rating]', rvSection).textContent = Number(data.rating).toFixed(1);
+        setStars($('[data-rv-stars]', rvSection), Number(data.rating));
+        $('[data-rv-count]', rvSection).textContent = `${data.count} Google review${data.count === 1 ? '' : 's'}`;
+        const all = $('[data-rv-all]', rvSection);
+        if (data.url) all.href = data.url; else all.hidden = true;
+        const write = $('[data-rv-write]', rvSection);
+        if (data.writeUrl) { write.href = data.writeUrl; write.hidden = false; }
+        const list = $('[data-rv-list]', rvSection);
+        data.reviews.forEach((r) => {
+          // built with textContent: review text is third-party content
+          const li = document.createElement('li');
+          li.className = 'rv';
+          const stars = document.createElement('span');
+          stars.className = 'stars';
+          stars.setAttribute('role', 'img');
+          stars.innerHTML = '<span class="stars__fill"></span>';
+          setStars(stars, r.rating);
+          const q = document.createElement('blockquote');
+          q.className = 'rv__text';
+          q.textContent = r.text;
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'rv__more';
+          more.textContent = 'Read more';
+          more.hidden = true;
+          more.addEventListener('click', () => {
+            const open = li.classList.toggle('is-open');
+            more.textContent = open ? 'Show less' : 'Read more';
+          });
+          const by = document.createElement('footer');
+          by.className = 'rv__by';
+          if (r.photo) {
+            const img = document.createElement('img');
+            img.src = r.photo; img.alt = ''; img.width = 40; img.height = 40;
+            img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => img.remove());
+            by.appendChild(img);
+          }
+          const who = document.createElement('span');
+          const name = document.createElement(r.authorUrl ? 'a' : 'span');
+          name.className = 'rv__name';
+          name.textContent = r.author;
+          if (r.authorUrl) { name.href = r.authorUrl; name.target = '_blank'; name.rel = 'noopener'; }
+          const when = document.createElement('small');
+          when.textContent = r.when;
+          who.append(name, when);
+          by.appendChild(who);
+          li.append(stars, q, more, by);
+          list.appendChild(li);
+        });
+        rvSection.hidden = false;
+        // show "Read more" only where the text is clamped
+        requestAnimationFrame(() => $$('.rv', list).forEach((li) => {
+          const q = $('.rv__text', li);
+          if (q.scrollHeight > q.clientHeight + 2) $('.rv__more', li).hidden = false;
+        }));
+        const step = () => ($('.rv', list)?.offsetWidth || 320) + 24;
+        $('[data-rv-prev]', rvSection).addEventListener('click', () => list.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
+        $('[data-rv-next]', rvSection).addEventListener('click', () => list.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+        if (motion) {
+          gsap.from($$('.rv', list), { opacity: 0, y: 40, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: list, start: 'top 90%', once: true } });
+          ScrollTrigger.refresh();
+        }
+      })
+      .catch(() => {});
+    // fetch when the section is near the viewport
+    if ('IntersectionObserver' in window) {
+      const anchor = rvSection.previousElementSibling || rvSection.parentElement;
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+      }, { rootMargin: '800px 0px' });
+      io.observe(anchor);
+    } else load();
+  }
+
   if (!motion) return;
 
   /* ==================== MOTION ==================== */

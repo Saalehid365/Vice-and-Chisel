@@ -640,3 +640,87 @@ body.menu-open .nav .nav__mark { filter: none; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 .page-plain .dock { display: none; }
+
+/* ---------- Icons ---------- */
+.ico { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; }
+.link--icon { display: inline-flex; align-items: center; gap: .55rem; }
+.dock__btn .ico { margin-right: .5rem; width: 1.15rem; height: 1.15rem; }
+
+/* ---------- WhatsApp floating button (desktop) ---------- */
+.wa {
+  position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 85;
+  display: flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--ink);
+  animation: wa-in .8s var(--ease) 2.2s both;
+}
+.wa__btn {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--bone);
+  box-shadow: 0 12px 30px -10px rgba(20, 23, 26, .55), inset 0 0 0 1px rgba(237, 232, 223, .14);
+  transition: background .35s var(--ease), transform .35s var(--ease);
+}
+.wa__btn .ico { width: 26px; height: 26px; }
+.wa__label {
+  background: var(--paper); border: 1px solid var(--line); padding: .6rem .95rem;
+  font: 500 .75rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  opacity: 0; transform: translateX(8px); pointer-events: none;
+  transition: opacity .3s var(--ease), transform .4s var(--ease);
+  box-shadow: 0 10px 24px -14px rgba(20, 23, 26, .4);
+}
+.wa:hover .wa__btn, .wa:focus-visible .wa__btn { background: #25d366; color: #fff; transform: scale(1.06); }
+.wa:hover .wa__label, .wa:focus-visible .wa__label { opacity: 1; transform: none; }
+.wa:focus-visible { outline: none; }
+.wa:focus-visible .wa__btn { outline: 2px solid var(--oak); outline-offset: 3px; }
+@keyframes wa-in { from { opacity: 0; transform: translateY(20px) scale(.9); } }
+@media (max-width: 960px) { .wa { display: none; } }
+body.menu-open .wa, .page-plain .wa { display: none; }
+
+/* ---------- Social ---------- */
+.footer__cols .social { margin-top: 1.25rem; display: flex; gap: 1.25rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.menu__foot a { text-decoration: none; color: var(--bone); }
+
+/* ---------- Booking ---------- */
+.book { padding-block: var(--sec); background: var(--bone); scroll-margin-top: 4rem; }
+.book__grid { display: grid; grid-template-columns: 1fr 1.45fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+.book__intro .h2 { margin-bottom: 1.75rem; }
+.book__intro .body { margin-bottom: 2.25rem; }
+.book__intro .ticks { margin: .9rem 0 2rem; }
+.book__alt { margin: 0; font-size: .95rem; color: #4a5058; }
+.book__frame { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 40px 80px -50px rgba(20, 23, 26, .45); }
+.book__frame iframe { display: block; width: 100%; height: 720px; border: 0; }
+.book__fallback { margin: 0; padding: .9rem 1.25rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--slate); }
+@media (max-width: 960px) { .book__grid { grid-template-columns: 1fr; } .book__frame iframe { height: 820px; } }
+
+/* ---------- Reviews ---------- */
+.reviews { padding-block: var(--sec); overflow: hidden; }
+.reviews[hidden] { display: none; }
+.reviews__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.reviews__score { display: flex; align-items: center; gap: 1.25rem; }
+.reviews__num { font: 400 clamp(3.6rem, 6vw, 5.2rem)/.9 var(--serif); letter-spacing: -.02em; }
+.reviews__count { margin: .5rem 0 0; display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--slate); }
+.stars { --v: 100%; position: relative; display: inline-block; font-size: .95rem; line-height: 1; letter-spacing: .12em; color: rgba(28, 32, 36, .16); }
+.stars::before { content: "★★★★★"; }
+.stars__fill { position: absolute; inset: 0 auto 0 0; width: var(--v); overflow: hidden; color: var(--oak); white-space: nowrap; }
+.stars__fill::before { content: "★★★★★"; }
+.stars--lg { font-size: 1.3rem; }
+.reviews__list {
+  list-style: none; margin: 0; padding: 0 0 1.5rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(280px, 30vw, 400px); gap: 1.5rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.reviews__list::-webkit-scrollbar { display: none; }
+.rv { scroll-snap-align: start; display: flex; flex-direction: column; gap: 1.25rem; padding: 2rem 1.75rem; background: var(--bone); border: 1px solid var(--line); }
+.rv__text { margin: 0; flex: 1; font: 400 1.3rem/1.4 var(--serif); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.rv.is-open .rv__text { -webkit-line-clamp: unset; display: block; }
+.rv__more { align-self: flex-start; margin-top: -.5rem; padding: 0; background: none; border: 0; cursor: pointer; font: 500 .75rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--slate); text-decoration: underline; text-underline-offset: 3px; }
+.rv__by { display: flex; align-items: center; gap: .85rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.rv__by img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.rv__by span { display: flex; flex-direction: column; gap: .15rem; }
+.rv__name { font-weight: 500; text-decoration: none; }
+a.rv__name:hover { text-decoration: underline; }
+.rv__by small { font-size: .8rem; color: var(--slate-2); }
+.reviews__nav { display: flex; gap: .6rem; justify-content: flex-start; margin-top: .5rem; }
+.reviews__arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(28, 32, 36, .25); background: none; color: var(--ink); font-size: 1.1rem; cursor: pointer; transition: background .3s, color .3s; }
+@media (hover: hover) { .reviews__arrow:hover { background: var(--ink); color: var(--bone); } }
+.reviews__foot { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1.5rem; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+@media (max-width: 600px) { .reviews__list { grid-auto-columns: 84vw; } }
+.page-work .reviews { background: var(--paper); }

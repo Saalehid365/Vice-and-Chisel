@@ -34,6 +34,8 @@ assets/
   brand/             logo files in slate and bone
 build.mjs            builds src/ + assets/ into dist/
 netlify.toml         Netlify build settings, headers, redirects
+netlify/functions/   reviews.mjs: Google reviews API (server-side)
+site.config.json     phone, socials, WhatsApp, booking link, reviews on/off
 ```
 
 Each page starts with a meta line that sets its title and description:
@@ -69,10 +71,45 @@ The enquiry form only sends on Netlify. Locally it shows a preview message.
 
 From then on, every push to `main` redeploys automatically. Netlify also passes the live site address to the build, so canonical URLs and `sitemap.xml` are generated on deploy.
 
+## Contact, WhatsApp, booking calendar and Google reviews
+
+These are set in **`site.config.json`**. Edit it, push, and Netlify rebuilds. Anything left blank is hidden from the site, so nothing ever shows broken or empty.
+
+| Setting | What it does |
+|---|---|
+| `contact.phone` | Tap-to-call number in the footer, mobile menu and Work with us page |
+| `contact.email` | Email link (hidden while blank) |
+| `social.instagram`, `social.facebook` | Social links |
+| `whatsapp.number` | Floating WhatsApp button on desktop, a WhatsApp button in the mobile bar, and links in the CTA band, footer and contact details. `message` pre-fills the chat. |
+| `booking.url` | Embeds a booking calendar on Work with us (`/work-with-us/#book`). Every "Book a consultation" button then goes there instead of the form. |
+| `googleReviews.enabled` | Shows live Google reviews on Home, About and Work with us once the two Netlify variables below are set |
+
+### Booking calendar
+
+Paste the public booking link into `booking.url`:
+
+- **Calendly** (recommended; the free plan works): `https://calendly.com/your-name/consultation`. It is restyled automatically to the site's colours.
+- **Google Calendar appointment schedule**: the booking page link (`https://calendar.google.com/calendar/appointments/schedules/...`).
+- **Cal.com**: `https://cal.com/your-name/consultation`.
+
+### Google reviews
+
+Reviews come live from the Google Business Profile through a Netlify function (`netlify/functions/reviews.mjs`). It shows the rating, the review count and up to 5 recent reviews as Google returns them, with links to read all reviews and to leave one. The function's response is cached for 12 hours, so Google is called only a few times a day, well within Google's free monthly usage.
+
+1. In Google Cloud Console, create a project, enable **Places API (New)**, and create an **API key**. Restrict it to Places API (New).
+2. Find the business's **Place ID** with Google's Place ID Finder (search "Place ID Finder").
+3. In Netlify, open **Site configuration → Environment variables** and add:
+   - `GOOGLE_PLACES_API_KEY`: the key
+   - `GOOGLE_PLACE_ID`: the Place ID
+4. Redeploy. The reviews section appears automatically. Until then it stays hidden.
+
+To test locally: `GOOGLE_PLACES_API_KEY=... GOOGLE_PLACE_ID=... npm run dev`.
+
 ## Before launch: content to confirm with the client
 
 - [ ] **Replace all photography** in `assets/img/` with Vice & Chisel's own project photos. The current images are licensed Unsplash stand-ins (`assets/img/CREDITS.md`). Keep the same file names, or update the `src` paths.
-- [ ] **Phone number and email.** Search for `TODO(client)`.
+- [ ] **Email address.** Add it to `contact.email` in `site.config.json`.
+- [ ] **Booking link and Google reviews keys.** See the section above.
 - [ ] **About page:** founder name, year founded and a personal note.
 - [ ] **Copy review.** Service descriptions, process and FAQ answers were written for launch and should be checked against how the business actually works.
-- [ ] **Reviews and accreditations.** Add real ones only, if the client has them.
+- [ ] **Accreditations or trade memberships.** Add real ones only, if the client has them.

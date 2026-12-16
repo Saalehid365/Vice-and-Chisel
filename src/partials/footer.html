@@ -1,6 +1,16 @@
+<!--#if whatsapp -->
+  <a class="wa" href="{{whatsappUrl}}" target="_blank" rel="noopener" data-wa>
+    <span class="wa__label">Chat on WhatsApp</span>
+    <span class="wa__btn"><!--#include icon-whatsapp --><span class="sr-only">Chat with us on WhatsApp (opens WhatsApp)</span></span>
+  </a>
+<!--#endif -->
   <div class="dock" data-dock>
-    <a class="dock__btn dock__btn--alt" href="https://m.me/ViceAndChisel" rel="noopener" target="_blank">Message us</a>
-    <a class="dock__btn" href="/work-with-us/#enquire">Book a consultation</a>
+<!--#if whatsapp -->
+    <a class="dock__btn dock__btn--alt" href="{{whatsappUrl}}" rel="noopener" target="_blank"><!--#include icon-whatsapp --> WhatsApp</a>
+<!--#else -->
+    <a class="dock__btn dock__btn--alt" href="https://m.me/viceandchisel" rel="noopener" target="_blank">Message us</a>
+<!--#endif -->
+    <a class="dock__btn" href="{{bookHref}}">Book a consultation</a>
   </div>
 
   <footer class="footer">
@@ -30,9 +40,25 @@
             <p class="footer__h">Get in touch</p>
             <ul>
               <li>Birmingham &amp; the West Midlands</li>
-              <li><a href="https://www.facebook.com/ViceAndChisel" rel="noopener" target="_blank">Facebook</a></li>
+<!--#if phone -->
+              <li><a href="{{phoneHref}}">{{phone}}</a></li>
+<!--#endif -->
+<!--#if email -->
+              <li><a href="{{emailHref}}">{{email}}</a></li>
+<!--#endif -->
+<!--#if whatsapp -->
+              <li><a href="{{whatsappUrl}}" rel="noopener" target="_blank">WhatsApp</a></li>
+<!--#endif -->
+<!--#if booking -->
+              <li><a href="/work-with-us/#book">Book a consultation</a></li>
+<!--#endif -->
               <li><a href="/work-with-us/#enquire">Send an enquiry</a></li>
-              <!-- TODO(client): add phone and email -->
+            </ul>
+            <ul class="social">
+<!--#if instagram -->
+              <li><a href="{{instagramUrl}}" rel="noopener" target="_blank">Instagram</a></li>
+<!--#endif -->
+              <li><a href="{{facebookUrl}}" rel="noopener" target="_blank">Facebook</a></li>
             </ul>
           </div>
         </div>

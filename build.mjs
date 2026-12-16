@@ -43,6 +43,74 @@ async function include(html, depth = 0) {
   return html;
 }
 
+// ---------- site features (site.config.json, with env overrides) ----------
+async function loadFeatures() {
+  let cfg = {};
+  try { cfg = JSON.parse(await read(path.join(ROOT, 'site.config.json'))); } catch (e) {
+    if (e.code !== 'ENOENT') throw new Error(`site.config.json: ${e.message}`);
+  }
+  const wa = cfg.whatsapp || {};
+  const bk = cfg.booking || {};
+  const rv = cfg.googleReviews || {};
+  const ct = cfg.contact || {};
+  const so = cfg.social || {};
+  const phone = String(ct.phone || '').trim();
+  // UK numbers: 07xxx -> +447xxx for tel: links
+  const phoneIntl = phone.replace(/[^\d+]/g, '').replace(/^0(?=\d{9,10}$)/, '+44');
+  const email = String(ct.email || '').trim();
+  const number = String(process.env.WHATSAPP_NUMBER || wa.number || '').replace(/[^\d]/g, '').replace(/^00/, '');
+  const bookingUrl = String(process.env.BOOKING_URL || bk.url || '').trim();
+  const flags = {
+    whatsapp: number.length >= 8,
+    booking: /^https:\/\//.test(bookingUrl),
+    reviews: rv.enabled !== false,
+    phone: phoneIntl.length >= 10,
+    email: /@/.test(email),
+    instagram: /^https:\/\//.test(so.instagram || ''),
+  };
+  const vars = {
+    whatsappUrl: flags.whatsapp ? `https://wa.me/${number}?text=${encodeURIComponent(wa.message || '')}` : '',
+    bookingUrl,
+    bookingEmbed: flags.booking ? bookingEmbed(bookingUrl) : '',
+    bookingNote: bk.durationNote || '',
+    bookHref: flags.booking ? '/work-with-us/#book' : '/work-with-us/#enquire',
+    reviewsHeading: rv.heading || 'What our clients say',
+    phone,
+    phoneHref: `tel:${phoneIntl}`,
+    email,
+    emailHref: `mailto:${email}`,
+    facebookUrl: so.facebook || 'https://www.facebook.com/viceandchisel',
+    instagramUrl: so.instagram || '',
+  };
+  return { flags, vars };
+}
+
+// Turn a public booking link into an embeddable URL, styled to the site where the provider allows.
+function bookingEmbed(raw) {
+  const u = new URL(raw);
+  if (/(^|\.)calendly\.com$/.test(u.hostname)) {
+    u.searchParams.set('embed_type', 'Inline');
+    u.searchParams.set('hide_gdpr_banner', '1');
+    u.searchParams.set('background_color', 'f5f2ec');
+    u.searchParams.set('text_color', '1c2024');
+    u.searchParams.set('primary_color', '565d67');
+  } else if (u.hostname === 'calendar.google.com' && u.pathname.includes('/appointments/')) {
+    u.searchParams.set('gv', 'true');
+  } else if (/(^|\.)cal\.com$/.test(u.hostname)) {
+    u.searchParams.set('embed', 'true');
+    u.searchParams.set('theme', 'light');
+  }
+  return u.toString();
+}
+
+function applyFeatures(html, { flags, vars }) {
+  html = html.replace(/<!--#if (!?)(\w+) -->([\s\S]*?)(?:<!--#else -->([\s\S]*?))?<!--#endif -->/g, (_, not, key, yes, no = '') => {
+    if (!(key in flags)) throw new Error(`Unknown feature flag "${key}"`);
+    return (not ? !flags[key] : flags[key]) ? yes : no;
+  });
+  return html.replace(/\{\{(whatsappUrl|bookingUrl|bookingEmbed|bookingNote|bookHref|reviewsHeading|phone|phoneHref|email|emailHref|facebookUrl|instagramUrl)\}\}/g, (_, k) => esc(vars[k]));
+}
+
 function markCurrent(html, url) {
   html = html.split(`href="${url}"`).join(`href="${url}" aria-current="page"`);
   return html.replace(/data-section="([^"]+)"/g, (m, prefix) => (url.startsWith(prefix) ? `${m} data-current` : m));
@@ -54,6 +122,7 @@ export async function build() {
   await fs.mkdir(DIST, { recursive: true });
   await fs.cp(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true, filter: (s) => !s.endsWith('.md') && !s.endsWith('.DS_Store') });
 
+  const features = await loadFeatures();
   const layout = await read(path.join(SRC, 'layout.html'));
   const pages = await walk(path.join(SRC, 'pages'));
   const urls = [];
@@ -80,7 +149,7 @@ export async function build() {
       robots: meta.noindex ? '<meta name="robots" content="noindex">' : '',
     };
     let html = layout.replace('{{content}}', () => src).replace(/\{\{(title|description|image|canonical|bodyClass|robots)\}\}/g, (_, k) => vars[k]);
-    html = await include(html);
+    html = applyFeatures(await include(html), features);
     html = markCurrent(html, url).replaceAll('{{year}}', String(new Date().getFullYear()));
 
     await fs.mkdir(path.dirname(outFile), { recursive: true });
@@ -96,7 +165,8 @@ export async function build() {
     robots += `Sitemap: ${SITE_URL}/sitemap.xml\n`;
   }
   await fs.writeFile(path.join(DIST, 'robots.txt'), robots);
-  console.log(`Built ${pages.length} pages into dist/ in ${Date.now() - t0}ms${SITE_URL ? ` (site URL ${SITE_URL})` : ''}`);
+  const on = Object.entries(features.flags).map(([k, v]) => `${k} ${v ? 'on' : 'off'}`).join(', ');
+  console.log(`Built ${pages.length} pages into dist/ in ${Date.now() - t0}ms (${on})${SITE_URL ? ` (site URL ${SITE_URL})` : ''}`);
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain', '.webp': 'image/webp', '.ico': 'image/x-icon' };
@@ -104,6 +174,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 function serve(port = Number(process.env.PORT) || 8080) {
   http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p === '/api/reviews') {
+      // run the Netlify function locally (needs GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID in the environment)
+      try {
+        const fn = (await import(`./netlify/functions/reviews.mjs?t=${Date.now()}`)).default;
+        const r = await fn(new Request(`http://localhost${req.url}`));
+        res.writeHead(r.status, Object.fromEntries(r.headers));
+        res.end(Buffer.from(await r.arrayBuffer()));
+      } catch (e) { res.writeHead(500).end(String(e.message)); }
+      return;
+    }
     if (p.endsWith('/')) p += 'index.html';
     let file = path.join(DIST, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     if (!file.startsWith(DIST)) { res.writeHead(403).end(); return; }
@@ -129,4 +209,5 @@ if (process.argv.includes('--serve')) {
   const rebuild = () => { clearTimeout(timer); timer = setTimeout(() => build().catch((e) => console.error(e.message)), 120); };
   watch(SRC, { recursive: true }, rebuild);
   watch(path.join(ROOT, 'assets'), { recursive: true }, rebuild);
+  watch(path.join(ROOT, 'site.config.json'), rebuild);
 }

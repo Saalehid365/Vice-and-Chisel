@@ -1,0 +1,22 @@
+{
+  "contact": {
+    "phone": "07810 726426",
+    "email": ""
+  },
+  "social": {
+    "facebook": "https://www.facebook.com/viceandchisel",
+    "instagram": "https://www.instagram.com/viceandchisel/"
+  },
+  "whatsapp": {
+    "number": "+44 7810 726426",
+    "message": "Hi Vice & Chisel, I'd like to talk about a project."
+  },
+  "booking": {
+    "url": "",
+    "durationNote": "A relaxed 30-minute call to talk through your project and arrange a site visit."
+  },
+  "googleReviews": {
+    "enabled": true,
+    "heading": "What our clients say"
+  }
+}
