@@ -724,3 +724,4 @@ a.rv__name:hover { text-decoration: underline; }
 .reviews__foot { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1.5rem; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
 @media (max-width: 600px) { .reviews__list { grid-auto-columns: 84vw; } }
 .page-work .reviews { background: var(--paper); }
+.rv .stars { align-self: flex-start; }
