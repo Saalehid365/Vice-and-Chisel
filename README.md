@@ -109,6 +109,16 @@ To get an email for each request: Netlify > Site configuration > Forms > Form no
 
 All three are restyled to the site's colours where the provider allows it.
 
+### WhatsApp alerts for new bookings and enquiries
+
+`netlify/functions/submission-created.mjs` sends a WhatsApp message through [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) for every real (non-spam) booking or enquiry. The message includes the slot, the customer's details, and a one-tap link that opens a WhatsApp chat with the customer, with a confirmation message ready to send.
+
+1. On the phone that should get the alerts, save **+34 644 71 81 99** as a contact. Send it the WhatsApp message `I allow callmebot to send me messages` and it replies with an API key.
+2. In Netlify, go to **Project configuration > Environment variables** and add `CALLMEBOT_PHONE` (e.g. `+447810726426`) and `CALLMEBOT_APIKEY` (the key).
+3. Redeploy: **Deploys > Trigger deploy**.
+
+For more than one recipient, list several numbers and keys, comma-separated and in the same order. CallMeBot is a free third-party service, so keep the Netlify email alerts switched on as the backup. If the alert fails, the visitor's submission is not affected; check **Logs > Functions > submission-created**.
+
 ### Google reviews
 
 There are two ways to show reviews, set by `googleReviews.source`.
