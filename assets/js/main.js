@@ -818,21 +818,39 @@
           fimg.src = src;
           gsap.fromTo(fimg, { scale: 1.15 }, { scale: 1, duration: 0.8, ease: 'power3.out' });
         }
-        gsap.to(float, { autoAlpha: 1, scale: 1, rotate: -2, duration: 0.5, ease: 'power3.out' });
+        gsap.to(float, { autoAlpha: 1, scale: 1, rotate: -2, duration: 0.5, ease: 'power3.out', overwrite: true });
       };
-      const hide = () => gsap.to(float, { autoAlpha: 0, scale: 0.85, rotate: 0, duration: 0.4, ease: 'power2.out' });
-      const move = (e) => { xTo(e.clientX + 40); yTo(e.clientY); };
-      const enters = $$('.svc__item', svcList).map((li) => { const fn = () => show(li.dataset.img); li.addEventListener('pointerenter', fn); return [li, fn]; });
+      // overwrite: a quick enter-then-leave (e.g. while scrolling) must not let the longer fade-in finish last
+      const hide = () => gsap.to(float, { autoAlpha: 0, scale: 0.85, rotate: 0, duration: 0.4, ease: 'power2.out', overwrite: true });
+      let px = -1, py = -1, shown = false, ticking = false;
+      const showFor = (li) => { shown = true; show(li.dataset.img); };
+      const hideNow = () => { if (shown) { shown = false; hide(); } };
+      const move = (e) => { px = e.clientX; py = e.clientY; xTo(px + 40); yTo(py); };
+      const enters = $$('.svc__item', svcList).map((li) => { const fn = () => showFor(li); li.addEventListener('pointerenter', fn); return [li, fn]; });
+      // Scrolling moves the page under a still cursor without any pointerleave, so re-check what is under it.
+      const recheck = () => {
+        ticking = false;
+        if (!shown || px < 0) return;
+        const under = document.elementFromPoint(px, py);
+        const li = under && under.closest('.svc__item');
+        if (li && svcList.contains(li)) show(li.dataset.img); else hideNow();
+      };
+      const onScroll = () => { if (shown && !ticking) { ticking = true; requestAnimationFrame(recheck); } };
+      const io = new IntersectionObserver((es) => { if (!es[0].isIntersecting) hideNow(); });
+      io.observe(svcList);
       svcList.addEventListener('pointermove', move);
-      svcList.addEventListener('pointerleave', hide);
-      window.addEventListener('blur', hide);
-      document.addEventListener('visibilitychange', hide);
+      svcList.addEventListener('pointerleave', hideNow);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('blur', hideNow);
+      document.addEventListener('visibilitychange', hideNow);
       return () => {
+        io.disconnect();
+        window.removeEventListener('scroll', onScroll);
         enters.forEach(([li, fn]) => li.removeEventListener('pointerenter', fn));
         svcList.removeEventListener('pointermove', move);
-        svcList.removeEventListener('pointerleave', hide);
-        window.removeEventListener('blur', hide);
-        document.removeEventListener('visibilitychange', hide);
+        svcList.removeEventListener('pointerleave', hideNow);
+        window.removeEventListener('blur', hideNow);
+        document.removeEventListener('visibilitychange', hideNow);
         gsap.set(float, { autoAlpha: 0 });
       };
     });
