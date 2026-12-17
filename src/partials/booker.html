@@ -1,4 +1,4 @@
-        <form class="booker" name="booking" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="bot-field" data-booker data-config="{{bookerConfig}}" novalidate>
+        <form class="booker" name="booking" method="POST" action="/thank-you/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" data-booker data-config="{{bookerConfig}}" novalidate>
           <input type="hidden" name="form-name" value="booking">
           <input type="hidden" name="when" value="">
           <p class="form__trap" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -64,6 +64,24 @@
             <div class="field field--full">
               <label for="b-notes">Anything we should know <span class="opt-label">(optional)</span></label>
               <textarea id="b-notes" name="notes" rows="3"></textarea>
+            </div>
+            <div class="field field--full photos" data-photos>
+              <p class="photos__label" id="b-photos-label">Photos of the room <span class="opt-label">(optional, up to 3)</span></p>
+              <!-- No-JS fallback: three plain pickers. With JS these are hidden and the picker below fills them in at send time. -->
+              <div class="photos__plain" data-photos-plain>
+                <input type="file" name="photo1" accept="image/*" aria-label="Photo 1">
+                <input type="file" name="photo2" accept="image/*" aria-label="Photo 2">
+                <input type="file" name="photo3" accept="image/*" aria-label="Photo 3">
+              </div>
+              <div class="photos__ui" data-photos-ui hidden>
+                <ul class="photos__list" data-photos-list aria-labelledby="b-photos-label"></ul>
+                <label class="photos__add" data-photos-add>
+                  <input class="sr-only" type="file" accept="image/*" multiple data-photos-pick>
+                  <span class="photos__plus" aria-hidden="true"></span><span>Add photos</span>
+                </label>
+              </div>
+              <p class="photos__hint">A few snaps of the space help us prepare. Photos are shrunk before they&rsquo;re sent.</p>
+              <p class="field__err" data-photos-err role="alert"></p>
             </div>
             <div class="form__foot">
               <button class="btn btn--dark" type="submit"><span class="btn__label">Request this slot</span> <span aria-hidden="true">&rarr;</span></button>

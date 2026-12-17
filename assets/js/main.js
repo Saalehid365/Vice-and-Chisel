@@ -275,6 +275,60 @@
     const cal = $('[data-cal]', bf), slotsEl = $('[data-slots]', bf), picked = $('[data-picked]', bf);
     const dateIn = bf.elements.date, timeIn = bf.elements.time;
     const whenErr = $('[data-when-err]', bf), status = $('[data-booker-status]', bf), btn = $('button[type="submit"]', bf);
+
+    /* Photos of the room: up to 3, shrunk in the browser (Netlify caps a submission at 8 MB),
+       shown as removable thumbnails, and sent as photo1..photo3 with the booking. */
+    const MAX_PHOTOS = 3, MAX_TOTAL = 7.5 * 1024 * 1024;
+    const photoBox = $('[data-photos]', bf);
+    const photos = []; // { blob, name, url }
+    const photoErr = photoBox && $('[data-photos-err]', photoBox);
+    const shrink = async (file) => {
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        bmp.close?.();
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+        return blob ? { blob, name: file.name.replace(/\.[^.]+$/, '') + '.jpg' } : null;
+      } catch {
+        // could not decode (e.g. HEIC outside Safari): send the original if it is small enough
+        return file.size <= 4 * 1024 * 1024 ? { blob: file, name: file.name } : null;
+      }
+    };
+    const renderPhotos = () => {
+      const listEl = $('[data-photos-list]', photoBox);
+      listEl.replaceChildren(...photos.map((ph, i) => {
+        const li = document.createElement('li'); li.className = 'photos__item';
+        const img = document.createElement('img'); img.src = ph.url; img.alt = `Photo ${i + 1}`;
+        const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'photos__rm';
+        rm.setAttribute('aria-label', `Remove photo ${i + 1}`); rm.innerHTML = '<span aria-hidden="true">&times;</span>';
+        rm.addEventListener('click', () => { URL.revokeObjectURL(ph.url); photos.splice(i, 1); renderPhotos(); $('[data-photos-pick]', photoBox).focus(); });
+        li.append(img, rm); return li;
+      }));
+      $('[data-photos-add]', photoBox).hidden = photos.length >= MAX_PHOTOS;
+    };
+    if (photoBox && 'createImageBitmap' in window) {
+      $('[data-photos-plain]', photoBox).hidden = true;
+      $('[data-photos-ui]', photoBox).hidden = false;
+      $('[data-photos-pick]', photoBox).addEventListener('change', async (e) => {
+        const picked = [...e.target.files]; e.target.value = '';
+        photoErr.textContent = ''; photoBox.classList.remove('is-invalid');
+        const room = MAX_PHOTOS - photos.length;
+        if (picked.length > room) photoErr.textContent = `Up to ${MAX_PHOTOS} photos, so we've kept the first ${room}.`;
+        for (const f of picked.slice(0, room)) {
+          if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { photoErr.textContent = `${f.name} isn't a photo.`; continue; }
+          const out = await shrink(f);
+          if (!out) { photoErr.textContent = `We couldn't read ${f.name}. Try a JPG or PNG.`; continue; }
+          const total = photos.reduce((t, ph) => t + ph.blob.size, 0) + out.blob.size;
+          if (total > MAX_TOTAL) { photoErr.textContent = 'Those photos are too large together. Try fewer.'; break; }
+          photos.push({ ...out, url: URL.createObjectURL(out.blob) });
+        }
+        if (photoErr.textContent) photoBox.classList.add('is-invalid');
+        renderPhotos();
+      });
+    }
     if (!cal || !dateIn || !timeIn) return;
 
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -411,11 +465,14 @@
       try {
         if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') {
           await new Promise((r) => setTimeout(r, 600));
-          status.textContent = `Preview only: on the live site this requests ${when}.`; status.classList.add('is-ok');
+          status.textContent = `Preview only: on the live site this requests ${when}${photos.length ? ` with ${photos.length} photo${photos.length > 1 ? 's' : ''}` : ''}.`; status.classList.add('is-ok');
           return;
         }
         const data = new FormData(bf); data.set('when', when);
-        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
+        // multipart, so photos travel with the booking (no Content-Type header: the browser sets the boundary)
+        ['photo1', 'photo2', 'photo3'].forEach((n) => data.delete(n));
+        photos.forEach((ph, i) => data.append(`photo${i + 1}`, ph.blob, ph.name));
+        const res = await fetch('/', { method: 'POST', body: data });
         if (!res.ok) throw new Error(String(res.status));
         location.assign(`/thank-you/?booked=${encodeURIComponent(when)}`);
       } catch {

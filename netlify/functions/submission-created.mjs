@@ -50,6 +50,9 @@ export function buildMessage(form, data) {
   const what = [clean(data.type, 40), clean(data.timing, 40)].filter(Boolean).join(', ');
   if (what) lines.push(`Project: ${what}`);
   if (data.postcode) lines.push(`Postcode: ${clean(data.postcode, 12).toUpperCase()}`);
+  // photo links stay in the email / Netlify dashboard, not in a third-party message
+  const photos = ['photo1', 'photo2', 'photo3'].filter((k) => data[k] && (data[k].url || data[k].filename || typeof data[k] === 'string')).length;
+  if (photos) lines.push(`Photos: ${photos} attached (see the email or Netlify)`);
   const note = clean(data.notes || data.message, 500);
   if (note) lines.push('', note);
 
