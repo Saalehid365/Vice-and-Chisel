@@ -456,22 +456,118 @@
       el.style.setProperty('--v', `${Math.max(0, Math.min(5, value)) * 20}%`);
       el.setAttribute('aria-label', `Rated ${value} out of 5`);
     };
+    const readMore = (li) => {
+      const q = $('.rv__text', li), more = $('.rv__more', li);
+      more.addEventListener('click', () => {
+        const open = li.classList.toggle('is-open');
+        more.textContent = open ? 'Show less' : 'Read more';
+        rvSection.dispatchEvent(new CustomEvent('rv:toggle'));
+      });
+      return () => { more.hidden = !(q.scrollHeight > q.clientHeight + 2) && !li.classList.contains('is-open'); };
+    };
+
+    /* Auto slideshow: a slow, endless drift to the left. Pauses on hover, keyboard focus,
+       an open review, the pause button, while dragging, when off screen or the tab is hidden.
+       Under reduced motion it stays a normal swipeable row with arrows. */
+    const marquee = () => {
+      const rail = $('.reviews__rail', rvSection);
+      const nav = $('.reviews__nav', rvSection);
+      const pauseBtn = $('[data-rv-pause]', rvSection);
+      const originals = $$('.rv', list);
+      if (originals.length < 2) return false;
+      rail.classList.add('is-marquee');
+      rail.after(nav); // keep the controls inside the page margins while the rail runs edge to edge
+      // copies fill the loop; hidden from screen readers and the tab order
+      const copyChecks = [];
+      const setWidth = () => originals.at(-1).offsetLeft + originals.at(-1).offsetWidth - originals[0].offsetLeft + parseFloat(getComputedStyle(list).columnGap || 24);
+      const fill = () => {
+        let copies = $$('.rv[data-rv-copy]', list).length / originals.length;
+        while ((copies + 1) * setWidth() < rail.offsetWidth + setWidth() || copies < 1) {
+          originals.forEach((li) => {
+            const c = li.cloneNode(true);
+            c.dataset.rvCopy = '';
+            c.setAttribute('aria-hidden', 'true');
+            c.classList.remove('is-open');
+            $$('a, button', c).forEach((el) => el.setAttribute('tabindex', '-1'));
+            list.append(c);
+            copyChecks.push(readMore(c));
+          });
+          copies += 1;
+        }
+      };
+      fill();
+      requestAnimationFrame(() => copyChecks.forEach((c) => c()));
+      const speed = () => (innerWidth < 700 ? 26 : 34); // px per second
+      let x = 0, nudge = 0, last = 0, raf = 0, visible = false;
+      let hovered = false, focused = false, userPaused = false, dragging = false, holdUntil = 0;
+      const anyOpen = () => !!$('.rv.is-open', list);
+      const paused = () => hovered || focused || userPaused || dragging || anyOpen() || performance.now() < holdUntil;
+      const wrapX = () => { const w = setWidth(); if (w > 0) { while (-x >= w) x += w; while (x > 0) x -= w; } };
+      const frame = (t) => {
+        const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+        if (!paused()) x -= speed() * dt;
+        if (Math.abs(nudge) > 0.5) { const step = nudge * Math.min(1, dt * 7); x += step; nudge -= step; } else nudge = 0;
+        wrapX();
+        list.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+        raf = requestAnimationFrame(frame);
+      };
+      const run = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+      new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); visible ? run() : stop(); }).observe(rail);
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+
+      if (finePointer.matches) {
+        rail.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovered = true; });
+        rail.addEventListener('pointerleave', () => { hovered = false; });
+      }
+      rail.addEventListener('focusin', () => { focused = true; });
+      rail.addEventListener('focusout', (e) => { if (!rail.contains(e.relatedTarget)) focused = false; });
+      rvSection.addEventListener('rv:toggle', () => { holdUntil = performance.now() + 1200; });
+
+      // drag / swipe sideways; vertical page scrolling still works (touch-action: pan-y)
+      let startX = 0, startPos = 0, moved = false;
+      rail.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button, a')) return;
+        dragging = true; moved = false; startX = e.clientX; startPos = x; nudge = 0;
+        rail.setPointerCapture(e.pointerId); rail.classList.add('is-dragging');
+      });
+      rail.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        x = startPos + dx;
+      });
+      const endDrag = () => { if (!dragging) return; dragging = false; rail.classList.remove('is-dragging'); holdUntil = performance.now() + 2500; };
+      rail.addEventListener('pointerup', endDrag);
+      rail.addEventListener('pointercancel', endDrag);
+      rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+      const step = () => (originals[0].offsetWidth || 320) + parseFloat(getComputedStyle(list).columnGap || 24);
+      $('[data-rv-prev]', rvSection).addEventListener('click', () => { nudge += step(); holdUntil = performance.now() + 2500; });
+      $('[data-rv-next]', rvSection).addEventListener('click', () => { nudge -= step(); holdUntil = performance.now() + 2500; });
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pauseBtn.setAttribute('aria-pressed', String(userPaused));
+        pauseBtn.setAttribute('aria-label', userPaused ? 'Play the moving reviews' : 'Pause the moving reviews');
+        pauseBtn.classList.toggle('is-paused', userPaused);
+      });
+      window.addEventListener('resize', () => { fill(); copyChecks.forEach((c) => c()); wrapX(); });
+      return true;
+    };
+
     const wire = () => {
-      // "Read more" only where the text is clamped
-      requestAnimationFrame(() => $$('.rv', list).forEach((li) => {
-        const q = $('.rv__text', li);
-        const more = $('.rv__more', li);
-        if (q.scrollHeight > q.clientHeight + 2) more.hidden = false;
-        more.addEventListener('click', () => {
-          const open = li.classList.toggle('is-open');
-          more.textContent = open ? 'Show less' : 'Read more';
-        });
-      }));
-      const step = () => ($('.rv', list)?.offsetWidth || 320) + 24;
-      $('[data-rv-prev]', rvSection).addEventListener('click', () => list.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
-      $('[data-rv-next]', rvSection).addEventListener('click', () => list.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+      const checks = $$('.rv', list).map(readMore);
+      const moving = !reduce && marquee();
+      // "Read more" only where the text is clamped (measured after the layout settles)
+      requestAnimationFrame(() => checks.forEach((c) => c()));
+      if (!moving) {
+        const step = () => ($('.rv', list)?.offsetWidth || 320) + 24;
+        $('[data-rv-prev]', rvSection).addEventListener('click', () => list.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
+        $('[data-rv-next]', rvSection).addEventListener('click', () => list.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+      }
       if (motion) {
-        gsap.from($$('.rv', list), { opacity: 0, y: 40, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: list, start: 'top 90%', once: true } });
+        gsap.from($$('.rv', list), { opacity: 0, y: 40, duration: 1, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: list, start: 'top 90%', once: true } });
         ScrollTrigger.refresh();
       }
     };
