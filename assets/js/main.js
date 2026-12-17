@@ -565,8 +565,9 @@
     }
     tl.to(words, { yPercent: 0, duration: 1.3, stagger: 0.06 }, big ? 0.7 : 0.45)
       .to($$('[data-blade]', hero), { scaleX: 1, duration: 1.4, ease: 'expo.inOut' }, big ? 0.9 : 0.6)
-      .to($$('[data-hero-fade]', hero), { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power2.out' }, big ? 1.25 : 0.8)
-      .from(nav, { yPercent: -100, opacity: 0, duration: 1, clearProps: 'transform,opacity' }, big ? 1.1 : 0.5);
+      .to($$('[data-hero-fade]', hero), { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power2.out' }, big ? 1.25 : 0.8);
+    // The navbar is deliberately not animated: it is painted before the scripts load,
+    // so hiding it to slide it in caused a visible flash on load.
 
     // Walk-in: a slow push forward while the view travels left to right, like stepping into the kitchen.
     // Runs on the photo only; a real video already carries its own camera move.
