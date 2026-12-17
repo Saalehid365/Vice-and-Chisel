@@ -20,8 +20,8 @@ file here with Vice & Chisel's own project photography before launch.
 | shop-rails.jpg | 1567401893414-76b7b1e5a7a5 |
 
 URL pattern: https://unsplash.com/photos/<id> (or images.unsplash.com/photo-<id>)
-| shop-cafe.jpg | 1565650839149-2c48a094196c |
-| shop-restaurant.jpg | 1522126039546-182129aa0b93 |
+| shop-slatted-cafe.jpg | 1565650839149-2c48a094196c |
+| shop-banquette-bar.jpg | 1522126039546-182129aa0b93 |
 | shop-cafe-sign.jpg | 1501339847302-ac426a4a7cbb |
 | kitchen-oak-island.jpg | 1600585152220-90363fe7e115 |
 | reno-glazing.jpg | 1600573472550-8090b5e0745e |
