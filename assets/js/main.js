@@ -810,6 +810,9 @@
   if (svcList && float) {
     mm.add('(hover: hover) and (pointer: fine) and (min-width: 861px)', () => {
       const fimg = $('img', float);
+      // Each fade cancels the previous one (so a quick enter-then-leave while scrolling can't end visible),
+      // but only these properties: the x/y cursor-follow tweens must keep running.
+      const FADE = 'opacity,visibility,scale,rotate';
       const xTo = gsap.quickTo(float, 'x', { duration: 0.6, ease: 'power3.out' });
       const yTo = gsap.quickTo(float, 'y', { duration: 0.6, ease: 'power3.out' });
       gsap.set(float, { xPercent: -50, yPercent: -50, scale: 0.85 });
@@ -818,10 +821,10 @@
           fimg.src = src;
           gsap.fromTo(fimg, { scale: 1.15 }, { scale: 1, duration: 0.8, ease: 'power3.out' });
         }
-        gsap.to(float, { autoAlpha: 1, scale: 1, rotate: -2, duration: 0.5, ease: 'power3.out', overwrite: true });
+        gsap.killTweensOf(float, FADE);
+        gsap.to(float, { autoAlpha: 1, scale: 1, rotate: -2, duration: 0.5, ease: 'power3.out' });
       };
-      // overwrite: a quick enter-then-leave (e.g. while scrolling) must not let the longer fade-in finish last
-      const hide = () => gsap.to(float, { autoAlpha: 0, scale: 0.85, rotate: 0, duration: 0.4, ease: 'power2.out', overwrite: true });
+      const hide = () => { gsap.killTweensOf(float, FADE); gsap.to(float, { autoAlpha: 0, scale: 0.85, rotate: 0, duration: 0.4, ease: 'power2.out' }); };
       let px = -1, py = -1, shown = false, ticking = false;
       const showFor = (li) => { shown = true; show(li.dataset.img); };
       const hideNow = () => { if (shown) { shown = false; hide(); } };
