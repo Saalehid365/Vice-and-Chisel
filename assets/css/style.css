@@ -144,6 +144,10 @@ a { color: inherit; }
 }
 .nav.is-solid { background: rgba(245, 242, 236, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink); border-color: var(--line); padding-block: .8rem; }
 .nav.is-hidden { transform: translateY(-100%); }
+/* Intro: hidden from the first paint while motion is on, then slides in when main.js adds .is-in.
+   No flash: it is never shown before the scripts run. Reduced motion or failed scripts drop .js-motion, so it shows. */
+.js-motion .nav:not(.is-in) { transform: translateY(-100%); opacity: 0; }
+.js-motion .nav.is-in:not(.is-solid) { transition: background .45s var(--ease), color .45s var(--ease), padding .45s var(--ease), transform 1.1s var(--ease), opacity .9s var(--ease), border-color .45s; }
 .nav__brand { display: flex; align-items: center; gap: .8rem; text-decoration: none; margin-right: auto; }
 .nav__mark { width: 42px; height: auto; transition: filter .45s; }
 .nav.is-solid .nav__mark { filter: brightness(.38) sepia(.12) hue-rotate(180deg); }
