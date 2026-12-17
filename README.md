@@ -92,7 +92,7 @@ Set the rules in `booking.requests` in `site.config.json`:
 
 | Setting | What it does |
 |---|---|
-| `days` | Days that can be booked, e.g. `["Mon","Tue","Wed","Thu","Fri","Sat"]` |
+| `days` | Days that can be booked. Currently `["Mon","Tue","Wed","Thu","Sat"]`: no Fridays or Sundays |
 | `times` | Time slots offered on each open day, 24-hour, e.g. `["09:00","11:00","13:00"]` |
 | `minNoticeDays` | How many days ahead the first bookable day is (2 = no bookings for today or tomorrow) |
 | `weeksAhead` | How far ahead people can book |
