@@ -1,0 +1,74 @@
+        <form class="booker" name="booking" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="bot-field" data-booker data-config="{{bookerConfig}}" novalidate>
+          <input type="hidden" name="form-name" value="booking">
+          <input type="hidden" name="when" value="">
+          <p class="form__trap" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+          <div class="booker__when">
+            <div class="booker__day">
+              <p class="booker__label" id="b-day-label">Choose a day</p>
+              <!-- Calendar is drawn here by main.js; the plain fields below are the no-JS fallback and carry the values either way. -->
+              <div class="cal" data-cal hidden></div>
+              <div class="booker__plain" data-plain>
+                <div class="field">
+                  <label for="b-date">Preferred date</label>
+                  <input id="b-date" name="date" type="date" required>
+                </div>
+              </div>
+            </div>
+            <div class="booker__time">
+              <p class="booker__label" id="b-time-label">Choose a time</p>
+              <div class="slots" data-slots role="group" aria-labelledby="b-time-label" hidden>
+                <p class="slots__hint" data-slots-hint>Pick a day to see times.</p>
+              </div>
+              <div class="booker__plain" data-plain>
+                <div class="field">
+                  <label for="b-time">Preferred time</label>
+                  <select id="b-time" name="time" required>{{bookerTimeOptions}}</select>
+                </div>
+              </div>
+              <p class="booker__picked" data-picked aria-live="polite"></p>
+            </div>
+            <p class="field__err booker__err" id="e-when" data-when-err>Please choose a day and a time.</p>
+          </div>
+
+          <div class="booker__details form">
+            <div class="field">
+              <label for="b-name">Your name</label>
+              <input id="b-name" name="name" type="text" autocomplete="name" required>
+              <p class="field__err" id="e-b-name">Please tell us your name.</p>
+            </div>
+            <div class="field">
+              <label for="b-phone">Phone</label>
+              <input id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+              <p class="field__err" id="e-b-phone">We need a number to confirm your slot.</p>
+            </div>
+            <div class="field">
+              <label for="b-email">Email <span class="opt-label">(optional)</span></label>
+              <input id="b-email" name="email" type="email" autocomplete="email" inputmode="email">
+              <p class="field__err" id="e-b-email">That email doesn&rsquo;t look quite right.</p>
+            </div>
+            <div class="field">
+              <label for="b-postcode">Postcode <span class="opt-label">(optional)</span></label>
+              <input id="b-postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters">
+            </div>
+            <fieldset class="field field--chips">
+              <legend>Project type</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="type" value="Kitchen" checked><span>Kitchen</span></label>
+                <label class="chip"><input type="radio" name="type" value="Bathroom"><span>Bathroom</span></label>
+                <label class="chip"><input type="radio" name="type" value="Renovation"><span>Renovation</span></label>
+                <label class="chip"><input type="radio" name="type" value="Shop fit-out"><span>Shop fit-out</span></label>
+                <label class="chip"><input type="radio" name="type" value="Furniture"><span>Furniture</span></label>
+              </div>
+            </fieldset>
+            <div class="field field--full">
+              <label for="b-notes">Anything we should know <span class="opt-label">(optional)</span></label>
+              <textarea id="b-notes" name="notes" rows="3"></textarea>
+            </div>
+            <div class="form__foot">
+              <button class="btn btn--dark" type="submit"><span class="btn__label">Request this slot</span> <span aria-hidden="true">&rarr;</span></button>
+              <p class="form__status" role="status" aria-live="polite" data-booker-status></p>
+            </div>
+            <p class="booker__note">This is a request, not a confirmed booking. We&rsquo;ll call or WhatsApp to confirm.</p>
+          </div>
+        </form>

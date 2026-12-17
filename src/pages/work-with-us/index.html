@@ -67,10 +67,14 @@
           </ul>
           <p class="book__alt" data-reveal>Prefer to write it down? <a class="link" href="#enquire">Send an enquiry instead</a>.</p>
         </div>
+<!--#if bookingIframe -->
         <div class="book__frame">
           <iframe src="{{bookingEmbed}}" title="Booking calendar: choose a consultation time with Vice &amp; Chisel" loading="lazy"></iframe>
           <p class="book__fallback">Calendar not loading? <a class="link" href="{{bookingUrl}}" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
         </div>
+<!--#else -->
+<!--#include booker -->
+<!--#endif -->
       </div>
     </section>
 <!--#endif -->

@@ -120,4 +120,33 @@
     </section>
 
 <!--#include reviews -->
+
+    <!-- ============ BOOK A CONSULTATION ============ -->
+<!--#if booking -->
+    <section class="book" id="book" aria-labelledby="book-title">
+      <div class="wrap book__grid">
+        <div class="book__intro">
+          <p class="eyebrow"><span class="eyebrow__n">06</span><span>Book a consultation</span></p>
+          <h2 id="book-title" class="h2" data-split>Pick a time <em>that suits you.</em></h2>
+          <p class="body" data-reveal>{{bookingNote}}</p>
+          <h3 class="mini-h" data-reveal>We&rsquo;ll cover</h3>
+          <ul class="ticks" data-reveal>
+            <li>Your space and how you use it</li>
+            <li>Style, materials and a realistic budget</li>
+            <li>Next steps, including a visit to measure up</li>
+          </ul>
+          <p class="book__alt" data-reveal>Prefer to write it down? <a class="link" href="/work-with-us/#enquire">Send an enquiry instead</a>.</p>
+        </div>
+<!--#if bookingIframe -->
+        <div class="book__frame">
+          <iframe src="{{bookingEmbed}}" title="Booking calendar: choose a consultation time with Vice &amp; Chisel" loading="lazy"></iframe>
+          <p class="book__fallback">Calendar not loading? <a class="link" href="{{bookingUrl}}" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+        </div>
+<!--#else -->
+<!--#include booker -->
+<!--#endif -->
+      </div>
+    </section>
+<!--#endif -->
+
 <!--#include cta -->

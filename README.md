@@ -86,11 +86,28 @@ These are set in **`site.config.json`**. Edit it, push, and Netlify rebuilds. An
 
 ### Booking calendar
 
-Paste the public booking link into `booking.url`:
+The site has its own booking-request calendar on Home and Work with us. Visitors pick an open day and a time slot, add their name and phone number, and send it. Each request arrives as a Netlify form submission called **booking**, with the slot written out in full (e.g. "Tuesday 29 December at 11am"), and the visitor sees a confirmation on the thank-you page. It is a request, not a confirmed booking: Sinan confirms by phone or WhatsApp.
 
-- **Calendly** (recommended; the free plan works): `https://calendly.com/your-name/consultation`. It is restyled automatically to the site's colours.
-- **Google Calendar appointment schedule**: the booking page link (`https://calendar.google.com/calendar/appointments/schedules/...`).
-- **Cal.com**: `https://cal.com/your-name/consultation`.
+Set the rules in `booking.requests` in `site.config.json`:
+
+| Setting | What it does |
+|---|---|
+| `days` | Days that can be booked, e.g. `["Mon","Tue","Wed","Thu","Fri","Sat"]` |
+| `times` | Time slots offered on each open day, 24-hour, e.g. `["09:00","11:00","13:00"]` |
+| `minNoticeDays` | How many days ahead the first bookable day is (2 = no bookings for today or tomorrow) |
+| `weeksAhead` | How far ahead people can book |
+| `closedDates` | Days off, as `YYYY-MM-DD`. UK bank holidays to the end of 2027 are already listed; add holidays as needed |
+| `enabled` | `false` hides the calendar and the "Book a consultation" buttons |
+
+To get an email for each request: Netlify > Site configuration > Forms > Form notifications > Add notification > Email, and choose the **booking** form (add the **enquiry** form too).
+
+**Using a booking service instead:** paste its public link into `booking.url` and it replaces the calendar on both pages.
+
+- **Cal.com**: `https://cal.com/your-name/consultation`
+- **Google Calendar appointment schedule**: `https://calendar.google.com/calendar/appointments/schedules/...`
+- **Calendly**: `https://calendly.com/your-name/consultation`
+
+All three are restyled to the site's colours where the provider allows it.
 
 ### Google reviews
 

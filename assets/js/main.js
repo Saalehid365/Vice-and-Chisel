@@ -266,6 +266,175 @@
     } else drawables.forEach((d) => { d.classList.add('is-drawn'); $$('.tool [pathLength]', d).forEach((x) => { x.style.strokeDashoffset = '0'; }); });
   }
 
+  /* ---------- booking-request calendar (our own; sends through Netlify Forms) ----------
+     Rules come from site.config.json (booking.requests) via data-config. The plain date and time
+     fields stay in the form and carry the values, so the form still works without JS. */
+  $$('[data-booker]').forEach((bf) => {
+    let cfg;
+    try { cfg = JSON.parse(bf.dataset.config || '{}'); } catch { return; }
+    const cal = $('[data-cal]', bf), slotsEl = $('[data-slots]', bf), picked = $('[data-picked]', bf);
+    const dateIn = bf.elements.date, timeIn = bf.elements.time;
+    const whenErr = $('[data-when-err]', bf), status = $('[data-booker-status]', bf), btn = $('button[type="submit"]', bf);
+    if (!cal || !dateIn || !timeIn) return;
+
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const first = addDays(today, cfg.minNoticeDays ?? 2);
+    const last = addDays(today, (cfg.weeksAhead ?? 8) * 7);
+    const days = new Set(cfg.days || [1, 2, 3, 4, 5, 6]);
+    const closed = new Set(cfg.closed || []);
+    const times = cfg.times || [];
+    const open = (d) => d >= first && d <= last && days.has(d.getDay()) && !closed.has(iso(d));
+    const fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const fmtMonth = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+    const fmtTime = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+
+    let firstOpen = first; while (!open(firstOpen) && firstOpen <= last) firstOpen = addDays(firstOpen, 1);
+    if (firstOpen > last) return; // nothing bookable: leave the plain fields in place
+    let view = new Date(firstOpen.getFullYear(), firstOpen.getMonth(), 1);
+    let sel = null, selTime = '', focusDay = firstOpen;
+    const minView = new Date(firstOpen.getFullYear(), firstOpen.getMonth(), 1);
+    const maxView = new Date(last.getFullYear(), last.getMonth(), 1);
+
+    // swap the plain fields for the calendar
+    $$('[data-plain]', bf).forEach((el) => { el.hidden = true; });
+    cal.hidden = false; slotsEl.hidden = false;
+    dateIn.required = false; timeIn.required = false;
+    dateIn.value = ''; timeIn.value = '';
+
+    const summary = () => {
+      picked.textContent = sel && selTime ? `${fmtDay.format(sel)} at ${fmtTime(selTime)}` : sel ? `${fmtDay.format(sel)}. Now choose a time.` : '';
+      picked.classList.toggle('is-set', !!(sel && selTime));
+      if (sel && selTime) bf.classList.remove('is-when-invalid');
+      if (!status.classList.contains('is-ok')) status.textContent = '';
+    };
+
+    const renderSlots = () => {
+      slotsEl.replaceChildren();
+      if (!sel) { const h = document.createElement('p'); h.className = 'slots__hint'; h.textContent = 'Pick a day to see times.'; slotsEl.append(h); return; }
+      times.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'slot'; b.textContent = fmtTime(t);
+        b.setAttribute('aria-pressed', String(t === selTime));
+        b.addEventListener('click', () => { selTime = t; timeIn.value = t; renderSlots(); summary(); $('.slot[aria-pressed="true"]', slotsEl)?.focus(); });
+        slotsEl.append(b);
+      });
+    };
+
+    const render = (focus) => {
+      const y = view.getFullYear(), m = view.getMonth();
+      const head = document.createElement('div'); head.className = 'cal__head';
+      const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'cal__nav'; prev.setAttribute('aria-label', 'Previous month'); prev.innerHTML = '<span aria-hidden="true">&larr;</span>';
+      const next = document.createElement('button'); next.type = 'button'; next.className = 'cal__nav'; next.setAttribute('aria-label', 'Next month'); next.innerHTML = '<span aria-hidden="true">&rarr;</span>';
+      prev.disabled = view <= minView; next.disabled = view >= maxView;
+      prev.addEventListener('click', () => { view = new Date(y, m - 1, 1); render(); });
+      next.addEventListener('click', () => { view = new Date(y, m + 1, 1); render(); });
+      const title = document.createElement('p'); title.className = 'cal__month'; title.setAttribute('aria-live', 'polite'); title.textContent = fmtMonth.format(view);
+      head.append(prev, title, next);
+
+      const grid = document.createElement('div'); grid.className = 'cal__grid'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-labelledby', 'b-day-label');
+      ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((w) => { const c = document.createElement('span'); c.className = 'cal__wd'; c.setAttribute('aria-hidden', 'true'); c.textContent = w; grid.append(c); });
+      const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+      for (let i = 0; i < lead; i++) grid.append(Object.assign(document.createElement('span'), { className: 'cal__pad' }));
+      const inMonth = (d) => d.getMonth() === m && d.getFullYear() === y;
+      if (!inMonth(focusDay) || !open(focusDay)) {
+        focusDay = sel && inMonth(sel) ? sel : null;
+        for (let d = new Date(y, m, 1); !focusDay && inMonth(d); d = addDays(d, 1)) if (open(d)) focusDay = d;
+      }
+      for (let d = new Date(y, m, 1); inMonth(d); d = addDays(d, 1)) {
+        const day = new Date(d);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cal__day'; b.textContent = String(day.getDate());
+        b.dataset.iso = iso(day);
+        b.setAttribute('aria-label', fmtDay.format(day) + (open(day) ? '' : ', unavailable'));
+        if (iso(day) === iso(today)) b.classList.add('is-today');
+        if (!open(day)) { b.disabled = true; } else {
+          b.setAttribute('aria-pressed', String(!!sel && iso(sel) === iso(day)));
+          b.tabIndex = focusDay && iso(focusDay) === iso(day) ? 0 : -1;
+          b.addEventListener('click', () => {
+            sel = day; focusDay = day; dateIn.value = iso(day);
+            if (selTime && !times.includes(selTime)) { selTime = ''; timeIn.value = ''; }
+            render(true); renderSlots(); summary();
+          });
+        }
+        grid.append(b);
+      }
+      // arrow keys move between open days (crossing months where allowed)
+      grid.addEventListener('keydown', (e) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!step || !focusDay) return;
+        e.preventDefault();
+        let d = addDays(focusDay, step);
+        while (d >= first && d <= last && !open(d)) d = addDays(d, step > 0 ? 1 : -1);
+        if (!open(d)) return;
+        focusDay = d;
+        if (!inMonth(d)) view = new Date(d.getFullYear(), d.getMonth(), 1);
+        render(true);
+      });
+      cal.replaceChildren(head, grid);
+      if (focus) $(`.cal__day[data-iso="${iso(focusDay)}"]`, cal)?.focus();
+    };
+
+    render(); renderSlots();
+
+    // validation + send (same Netlify pattern as the enquiry form)
+    const checks = [
+      ['name', (v) => v.trim().length > 1, 'e-b-name'],
+      ['phone', (v) => v.replace(/\D/g, '').length >= 10, 'e-b-phone'],
+      ['email', (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), 'e-b-email'],
+    ];
+    const validate = () => {
+      let bad = null;
+      if (!dateIn.value || !timeIn.value) { bf.classList.add('is-when-invalid'); bad = cal; }
+      checks.forEach(([n, ok, errId]) => {
+        const input = bf.elements[n]; const good = ok(input.value);
+        input.closest('.field').classList.toggle('is-invalid', !good);
+        input.setAttribute('aria-invalid', String(!good));
+        if (!good) input.setAttribute('aria-describedby', errId); else input.removeAttribute('aria-describedby');
+        if (!good && !bad) bad = input;
+      });
+      return bad;
+    };
+    checks.forEach(([n]) => bf.elements[n].addEventListener('input', (e) => { if (e.target.closest('.field').classList.contains('is-invalid')) { validate(); if (!$('.is-invalid', bf) && !bf.classList.contains('is-when-invalid')) status.textContent = ''; } }));
+    bf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'form__status'; status.textContent = '';
+      const bad = validate();
+      if (bad) {
+        status.textContent = 'Please check the highlighted parts.';
+        (bad === cal ? ($('.cal__day[tabindex="0"]', cal) || cal) : bad).focus();
+        return;
+      }
+      btn.disabled = true; $('.btn__label', btn).textContent = 'Sending…';
+      const when = `${fmtDay.format(sel)} at ${fmtTime(selTime)}`;
+      try {
+        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') {
+          await new Promise((r) => setTimeout(r, 600));
+          status.textContent = `Preview only: on the live site this requests ${when}.`; status.classList.add('is-ok');
+          return;
+        }
+        const data = new FormData(bf); data.set('when', when);
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
+        if (!res.ok) throw new Error(String(res.status));
+        location.assign(`/thank-you/?booked=${encodeURIComponent(when)}`);
+      } catch {
+        status.textContent = 'Something went wrong sending that. Please try again, or call us.';
+      } finally {
+        btn.disabled = false; $('.btn__label', btn).textContent = 'Request this slot';
+      }
+    });
+  });
+
+  /* ---------- thank-you page: booking variant ---------- */
+  const booked = new URLSearchParams(location.search).get('booked');
+  const thanks = $('[data-thanks]');
+  if (booked && thanks) {
+    $('[data-thanks-eyebrow]', thanks).textContent = 'Request received';
+    $('[data-thanks-title]', thanks).innerHTML = 'Thank you. <em>We&rsquo;ll confirm your slot.</em>';
+    $('[data-thanks-body]', thanks).textContent = `You asked for ${booked.slice(0, 80)}. We'll call or WhatsApp you shortly to confirm it, or to suggest another time if that one has gone.`;
+  }
+
   /* ---------- measuring-tape section markers pay out when they scroll into view ---------- */
   const tapes = $$('.eyebrow__tape');
   if (tapes.length) {

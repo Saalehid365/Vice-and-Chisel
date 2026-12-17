@@ -64,10 +64,23 @@ async function loadFeatures() {
   const manual = (rv.source || 'live') === 'manual';
   const items = manual ? (rv.reviews || []).filter((r) => r && r.author && r.text) : [];
   const ratingNum = typeof rv.rating === 'number' ? rv.rating : null;
+  // Our own booking-request calendar (used when no provider link is set).
+  const rq = bk.requests || {};
+  const requestsOn = rq.enabled !== false && Array.isArray(rq.times) && rq.times.length > 0;
+  const DAY = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+  const booker = {
+    days: (rq.days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']).map((d) => DAY[String(d).slice(0, 3).toLowerCase()]).filter((d) => d !== undefined),
+    times: (rq.times || []).filter((t) => /^\d{1,2}:\d{2}$/.test(t)),
+    minNoticeDays: Number.isFinite(rq.minNoticeDays) ? rq.minNoticeDays : 2,
+    weeksAhead: Number.isFinite(rq.weeksAhead) ? rq.weeksAhead : 8,
+    closed: (rq.closedDates || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+  };
   const reviewsOn = rv.enabled !== false && (!manual || items.length > 0);
   const flags = {
     whatsapp: number.length >= 8,
-    booking: /^https:\/\//.test(bookingUrl),
+    // "booking" = a way to book exists: a provider link (Calendly, Cal.com, Google) or our own request calendar.
+    bookingIframe: /^https:\/\//.test(bookingUrl),
+    booking: /^https:\/\//.test(bookingUrl) || requestsOn,
     reviews: reviewsOn,
     reviewsLive: reviewsOn && !manual,
     reviewsScore: manual ? ratingNum !== null : true,
@@ -82,7 +95,9 @@ async function loadFeatures() {
   const vars = {
     whatsappUrl: flags.whatsapp ? `https://wa.me/${number}?text=${encodeURIComponent(wa.message || '')}` : '',
     bookingUrl,
-    bookingEmbed: flags.booking ? bookingEmbed(bookingUrl) : '',
+    bookingEmbed: flags.bookingIframe ? bookingEmbed(bookingUrl) : '',
+    bookerConfig: JSON.stringify(booker),
+    bookerTimeOptions: booker.times.map((t) => `<option value="${t}">${t}</option>`).join(''),
     bookingNote: bk.durationNote || '',
     bookHref: flags.booking ? '/work-with-us/#book' : '/work-with-us/#enquire',
     reviewsHeading: rv.heading || 'What our clients say',
@@ -130,7 +145,7 @@ function reviewItem(r) {
             <li class="rv">${stars}<blockquote class="rv__text">${esc(r.text)}</blockquote><button type="button" class="rv__more" hidden>Read more</button><footer class="rv__by"><span><span class="rv__name">${esc(r.author)}</span>${when}</span></footer></li>`;
 }
 
-const RAW_VARS = new Set(['reviewsItems']);
+const RAW_VARS = new Set(['reviewsItems', 'bookerTimeOptions']);
 
 function applyFeatures(html, { flags, vars }) {
   // resolve innermost blocks first, so conditionals can nest

@@ -793,3 +793,63 @@ a.rv__name:hover { text-decoration: underline; }
 .soc { width: 1.45rem; height: 1.45rem; stroke-width: 1.3; overflow: visible; }
 .soc * { vector-effect: non-scaling-stroke; }
 .footer__cols .social { gap: .35rem; margin-left: -.65rem; }
+
+/* ---------- Booking-request calendar (src/partials/booker.html) ---------- */
+.booker { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 40px 80px -50px rgba(20, 23, 26, .45); }
+.booker__when { display: grid; grid-template-columns: 1.35fr 1fr; border-bottom: 1px solid var(--line); }
+.booker__day, .booker__time { padding: clamp(1.5rem, 3vw, 2.25rem); min-width: 0; }
+.booker__time { border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+.booker__label { margin: 0 0 1.4rem; font: 600 .88rem/1 var(--serif); letter-spacing: .26em; text-transform: uppercase; color: var(--slate); }
+.booker__plain .field select { font: 400 1.05rem/1.4 var(--sans); font-size: max(16px, 1.05rem); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid rgba(28, 32, 36, .3); border-radius: 0; padding: .7rem 0; }
+.booker__err { grid-column: 1 / -1; margin: 0; padding: 0 clamp(1.5rem, 3vw, 2.25rem) 1.25rem; }
+.booker.is-when-invalid .booker__err { display: block; }
+.booker.is-when-invalid .booker__when { box-shadow: inset 0 0 0 1px #9b3b2c; }
+
+.cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.cal__month { margin: 0; font: 400 1.55rem/1 var(--serif); color: var(--ink); }
+.cal__nav { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid rgba(28, 32, 36, .2); border-radius: 50%; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; transition: border-color .3s, background .3s, color .3s; }
+.cal__nav:hover:not(:disabled) { border-color: var(--ink); }
+.cal__nav:disabled { opacity: .3; cursor: default; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+.cal__wd { padding: .4rem 0 .6rem; text-align: center; font: 600 .7rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--slate-2); }
+.cal__day {
+  position: relative; aspect-ratio: 1; min-height: 2.6rem; display: grid; place-items: center;
+  border: 1px solid transparent; background: none; padding: 0;
+  font: 400 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.cal__day:not(:disabled):hover { border-color: rgba(28, 32, 36, .35); }
+.cal__day:disabled { color: rgba(28, 32, 36, .28); cursor: default; }
+/* open days carry a hairline underline, like a mark on a tape */
+.cal__day:not(:disabled)::after { content: ""; position: absolute; left: 50%; bottom: 22%; width: .9rem; height: 1px; background: var(--oak); transform: translateX(-50%); opacity: .7; transition: opacity .25s; }
+.cal__day[aria-pressed="true"] { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.cal__day[aria-pressed="true"]::after { background: #c49a6c; opacity: 1; }
+.cal__day.is-today { font-weight: 600; }
+.cal__day:focus-visible, .slot:focus-visible, .cal__nav:focus-visible { outline: 2px solid var(--oak); outline-offset: 2px; }
+
+.slots { display: grid; gap: .5rem; }
+.slots__hint { margin: 0; font-size: .95rem; color: var(--slate-2); }
+.slot {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+  padding: .85rem 1.1rem; border: 1px solid rgba(28, 32, 36, .2); background: none;
+  font: 400 1rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); text-align: left; cursor: pointer;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.slot::after { content: ""; width: 1.1rem; height: 1px; background: currentColor; opacity: .35; transition: width .4s var(--ease), opacity .25s; }
+.slot:hover { border-color: var(--ink); }
+.slot:hover::after { width: 1.8rem; opacity: .7; }
+.slot[aria-pressed="true"] { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.slot[aria-pressed="true"]::after { background: #c49a6c; opacity: 1; width: 1.8rem; }
+.booker__picked { margin: auto 0 0; padding-top: 1.4rem; font: italic 400 1.2rem/1.35 var(--serif); color: var(--slate); min-height: 1.35em; }
+.booker__picked.is-set { color: var(--ink); }
+
+.booker__details { padding: clamp(1.5rem, 3vw, 2.25rem); }
+.booker__note { grid-column: 1 / -1; margin: -.75rem 0 0; font-size: .85rem; color: var(--slate-2); }
+
+@media (max-width: 1100px) and (min-width: 961px), (max-width: 640px) {
+  .booker__when { grid-template-columns: 1fr; }
+  .booker__time { border-left: 0; border-top: 1px solid var(--line); }
+  .slots { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+  .slot::after { display: none; }
+  .slot { justify-content: center; }
+}
