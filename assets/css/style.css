@@ -885,3 +885,22 @@ a.rv__name:hover { text-decoration: underline; }
 .photos__plus::after { width: 1px; height: 100%; }
 .photos__hint { margin: 0; font-size: .85rem; color: var(--slate-2); }
 .photos.is-invalid .field__err { display: block; }
+
+/* ---------- Services list: sliding-bevel angle gauges (15°, 30°, 45°, 60°, 90°) ---------- */
+@property --a { syntax: "<number>"; inherits: true; initial-value: 0; }
+.bevel { --a: var(--to); display: grid; justify-items: start; gap: .5rem; color: var(--slate-2); letter-spacing: 0; transition: color .4s var(--ease); }
+.bevel svg { display: block; width: 3.1rem; height: auto; overflow: visible; }
+.bevel line { stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+.bevel__arm { transform-box: view-box; transform-origin: 4px 30px; transform: rotate(calc(var(--a) * -1deg)); }
+.bevel__arc { fill: none; stroke: var(--oak); stroke-width: 1; transform-box: view-box; transform-origin: 4px 30px; transform: scaleY(-1); stroke-dasharray: calc(var(--a) * 1px) 400px; }
+.bevel__pin { fill: currentColor; }
+.bevel__deg { font: italic 500 1.1rem/1 var(--serif); color: var(--oak); font-variant-numeric: tabular-nums; }
+/* the arms swing open from 0° when the list arrives, one after another */
+.js-motion .svc:not(.is-set) .bevel { --a: 0; }
+.js-motion .svc .bevel { transition: --a 1.5s cubic-bezier(.65, 0, .35, 1), color .4s var(--ease); }
+.js-motion .svc__item:nth-child(2) .bevel { transition-delay: .12s, 0s; }
+.js-motion .svc__item:nth-child(3) .bevel { transition-delay: .24s, 0s; }
+.js-motion .svc__item:nth-child(4) .bevel { transition-delay: .36s, 0s; }
+.js-motion .svc__item:nth-child(5) .bevel { transition-delay: .48s, 0s; }
+@media (hover: hover) and (pointer: fine) { .svc__row:hover .bevel { color: var(--oak); } }
+@media (max-width: 860px), (hover: none) { .bevel svg { width: 2.1rem; } .bevel__deg { font-size: .9rem; } }

@@ -492,6 +492,15 @@
     $('[data-thanks-body]', thanks).textContent = `You asked for ${booked.slice(0, 80)}. We'll call or WhatsApp you shortly to confirm it, or to suggest another time if that one has gone.`;
   }
 
+  /* ---------- services list: bevel gauges swing open when the list scrolls into view ---------- */
+  const svcGauges = $('.svc');
+  if (svcGauges && $('.bevel', svcGauges)) {
+    if (motion && 'IntersectionObserver' in window) {
+      const gio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { svcGauges.classList.add('is-set'); gio.disconnect(); } }, { rootMargin: '0px 0px -15% 0px' });
+      gio.observe(svcGauges);
+    } else svcGauges.classList.add('is-set');
+  }
+
   /* ---------- measuring-tape section markers pay out when they scroll into view ---------- */
   const tapes = $$('.eyebrow__tape');
   if (tapes.length) {
