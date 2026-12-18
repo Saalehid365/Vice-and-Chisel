@@ -160,7 +160,8 @@ Save the clip as `assets/video/hero-kitchen.mp4` and rebuild. The hero then play
 
 ## Before launch: content to confirm with the client
 
-- [ ] **Replace all photography** in `assets/img/` with Vice & Chisel's own project photos. The current images are licensed Unsplash stand-ins (`assets/img/CREDITS.md`). Keep the same file names, or update the `src` paths.
+- [x] **Own photography.** Every image in `assets/img/` is now Vice & Chisel's own work (`assets/img/CREDITS.md`).
+- [ ] **Full-resolution photos.** The current set came through WhatsApp (1600px max). Swap in the originals under new file names, because images are cached for 30 days.
 - [ ] **Email address.** Add it to `contact.email` in `site.config.json`.
 - [ ] **Booking link and Google reviews keys.** See the section above.
 - [ ] **About page:** founder name, year founded and a personal note.

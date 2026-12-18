@@ -209,7 +209,7 @@ export async function build() {
     const url = rel === '404.html' ? '/404.html' : '/' + rel.replace(/index\.html$/, '');
     const outFile = path.join(DIST, rel);
     const canonical = SITE_URL ? `<link rel="canonical" href="${SITE_URL}${url}">` : '';
-    const image = meta.image || '/assets/img/hero-kitchen.jpg';
+    const image = meta.image || '/assets/img/vc-kitchen-navy-skylight.jpg';
 
     const vars = {
       title: esc(meta.title),
