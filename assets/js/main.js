@@ -732,12 +732,12 @@
       // (.js-motion .nav:not(.is-in)), so it never flashes before the scripts arrive.
       .add(() => nav.classList.add('is-in'), big ? 1.1 : 0.5);
 
-    // Walk-in: a slow push forward while the view travels left to right, like stepping into the kitchen.
+    // Walk-in: a slow push forward while the view travels left to right, like stepping into the room.
     // Runs on the photo only; a real video already carries its own camera move.
     const walk = $('[data-hero-walk]', hero);
     if (walk && !$('video', walk)) {
-      const stroll = gsap.timeline({ repeat: -1, yoyo: true, delay: 1.2 })
-        .fromTo(walk, { xPercent: 5.5, scale: 1 }, { xPercent: -5.5, scale: 1.1, duration: 22, ease: 'sine.inOut' });
+      const stroll = gsap.timeline({ repeat: -1, yoyo: true, delay: 0.6 })
+        .fromTo(walk, { xPercent: 5.5, scale: 1 }, { xPercent: -5.5, scale: 1.1, duration: 10, ease: 'sine.inOut' });
       ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onLeave: () => stroll.pause(), onEnterBack: () => stroll.resume() });
     }
     if (heroVideo) {
