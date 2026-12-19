@@ -303,7 +303,7 @@ body.menu-open .nav .nav__mark { filter: none; }
 .section-head__aside { max-width: 24rem; }
 
 /* ---------- Services ---------- */
-.services { padding-block: 0 var(--sec); position: relative; }
+.services { padding-block: var(--sec); position: relative; }
 .svc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .svc__item { border-bottom: 1px solid var(--line); position: relative; }
 .svc__row {
@@ -433,7 +433,13 @@ body.menu-open .nav .nav__mark { filter: none; }
 .specs dt { font: 600 .9rem/1.6 var(--serif); letter-spacing: .26em; text-transform: uppercase; color: var(--slate-2); }
 .specs dd { margin: 0; font-weight: 300; color: rgba(237, 232, 223, .85); }
 .fitouts .btn { align-self: flex-start; }
-@media (max-width: 960px) { .fitouts { grid-template-columns: 1fr; } .specs div { grid-template-columns: 1fr; gap: .2rem; } }
+.fitouts--flip { grid-template-columns: 1fr 1.1fr; }
+.fitouts--flip .fitouts__media { order: 2; }
+.fitouts--light { background: var(--bone); color: var(--ink); }
+.fitouts--light .specs { border-top-color: var(--line); }
+.fitouts--light .specs div { border-bottom-color: var(--line); }
+.fitouts--light .specs dd { color: var(--slate); }
+@media (max-width: 960px) { .fitouts, .fitouts--flip { grid-template-columns: 1fr; } .fitouts--flip .fitouts__media { order: 0; } .specs div { grid-template-columns: 1fr; gap: .2rem; } }
 
 /* ---------- Contact ---------- */
 .contact, .enquire { padding-block: var(--sec); }
