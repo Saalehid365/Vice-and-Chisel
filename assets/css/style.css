@@ -264,8 +264,8 @@ body.menu-open .nav .nav__mark { filter: none; }
 @media (max-width: 700px) { .hero__shade { background: linear-gradient(0deg, rgba(20,23,26,.94) 0%, rgba(20,23,26,.6) 55%, rgba(20,23,26,.3) 100%); } }
 .hero__title {
   margin: 0;
-  max-width: 13ch;
-  font: 400 clamp(3.2rem, 9vw, 8.6rem)/.92 var(--serif);
+  max-width: 20ch;
+  font: 400 clamp(2.6rem, 6.6vw, 6.4rem)/.95 var(--serif);
   letter-spacing: -.02em;
   text-wrap: balance;
 }
